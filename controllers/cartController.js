@@ -1,167 +1,99 @@
+const mongoose = require("mongoose");
 const Product = require("../models/productModel");
 const Cart = require("../models/cartModel");
+const asyncHandler = require("../utils/asyncHandler");
 
-const addToCart = async (req, res) => {
-  try {
-    const productId = req.params.id;
-    const product = await Product.findById(productId);
-    if (!product) return res.status(404).json({ message: "Product not found" });
+// ---- storage: DB for users, session for guests ----
+const getLines = async (req) => {
+  if (req.user) {
+    const rows = await Cart.find({ user: req.user._id });
+    return rows.map((r) => ({ productId: r.productId.toString(), quantity: r.quantity }));
+  }
+  return req.session.cart || [];
+};
 
-    if (!req.session.cart) req.session.cart = [];
-    let sessionItem = req.session.cart.find(item => item.productId.toString() === productId);
-
-    if (sessionItem) {
-      sessionItem.quantity += 1;
+const setQuantity = async (req, productId, quantity) => {
+  if (req.user) {
+    if (quantity < 1) {
+      await Cart.deleteOne({ user: req.user._id, productId });
     } else {
-      sessionItem = {
-        productId,
-        title: product.title,
-        price: product.price,
-        image: product.image,
-        quantity: 1
-      };
-      req.session.cart.push(sessionItem);
+      await Cart.updateOne(
+        { user: req.user._id, productId },
+        { $set: { quantity } },
+        { upsert: true }
+      );
     }
+    return;
+  }
+  const cart = req.session.cart || [];
+  const line = cart.find((l) => l.productId === productId);
+  if (quantity < 1) req.session.cart = cart.filter((l) => l.productId !== productId);
+  else if (line) line.quantity = quantity;
+  else cart.push({ productId, quantity });
+  req.session.cart = req.session.cart || cart;
+};
 
-    let cartItem;
-    console.log("CartItem:", cartItem);
-    
-    if (req.user) {
-      cartItem = await Cart.findOne({ user: req.user._id, productId });
+// ---- read model: live product data + totals ----
+const buildCart = async (req) => {
+  const lines = await getLines(req);
+  const products = await Product.find({ _id: { $in: lines.map((l) => l.productId) } });
+  const byId = new Map(products.map((p) => [p._id.toString(), p]));
 
-      if (cartItem) {
-        cartItem.quantity += 1;
-        cartItem.totalPrice = cartItem.price * cartItem.quantity;
-        await cartItem.save();
-      } else {
-        cartItem = new Cart({
-          user: req.user._id,
-          productId: product._id,
-          title: product.title,
-          price: product.price,
-          image: product.image,
-          quantity: 1,
-          totalPrice: product.price,
-        });
-        await cartItem.save();
-      }
-    }
-
-    req.session.save(err => {
-      if (err) return res.status(500).json({ message: "Failed to save cart" });
-      res.json({
-        sessionCart: req.session.cart,
-        dbCart: cartItem || null,
-        message: "Product added to cart",
-      });
+  const items = lines
+    .filter((l) => byId.has(l.productId))
+    .map((l) => {
+      const p = byId.get(l.productId);
+      return { _id: l.productId, title: p.title, image: p.image, price: p.price, quantity: l.quantity };
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Something went wrong" });
-  }
+
+  return {
+    items,
+    totalCheckoutAmount: items.reduce((s, i) => s + i.price * i.quantity, 0),
+    totalItems: items.reduce((s, i) => s + i.quantity, 0),
+  };
 };
 
-const getCartData = async (req, res) => {
-  try {
-    let cartItems = [];
-    let totalCheckoutAmount = 0;
-
-    if (req.user) {
-      
-      cartItems = await Cart.find({ user: req.user._id });
-      totalCheckoutAmount = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
-
-     
-      req.session.cart = cartItems.map(item => ({
-        productId: item.productId.toString(),
-        title: item.title,
-        price: item.price,
-        image: item.image,
-        quantity: item.quantity
-      }));
-      req.session.save();
-    } else {
-    
-      if (!req.session.cart) req.session.cart = [];
-
-      for (const item of req.session.cart) {
-        const product = await Product.findById(item.productId);
-        if (product) {
-          cartItems.push({
-            _id: product._id,
-            title: product.title,
-            image: product.image,
-            price: product.price,
-            quantity: item.quantity,
-            totalPrice: product.price * item.quantity
-          });
-          totalCheckoutAmount += product.price * item.quantity;
-        }
-      }
-    }
-
-    res.render("cart", { carts: cartItems, totalCheckoutAmount });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Something went wrong while loading cart");
+// ---- handlers ----
+const addToCart = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id) || !(await Product.exists({ _id: id }))) {
+    return res.status(404).json({ message: "Product not found" });
   }
-};
+  const lines = await getLines(req);
+  const current = lines.find((l) => l.productId === id)?.quantity || 0;
+  await setQuantity(req, id, current + 1);
 
+  const { totalItems } = await buildCart(req);
+  res.json({ message: "Product added to cart", totalItems });
+});
 
+const getCartData = asyncHandler(async (req, res) => {
+  const { items, totalCheckoutAmount } = await buildCart(req);
+  res.render("cart", { carts: items, totalCheckoutAmount });
+});
 
-const updateCart = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { quantity } = req.body;
+const updateCart = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid product" });
 
-    if (!req.session.cart) req.session.cart = [];
-    const item = req.session.cart.find(i => i.productId.toString() === id);
-    if (item) item.quantity = parseInt(quantity) || 1;
-
-    let totalCheckoutAmount = 0;
-    for (const cartItem of req.session.cart) {
-      const product = await Product.findById(cartItem.productId);
-      if (product) totalCheckoutAmount += product.price * cartItem.quantity;
-    }
-
-    const totalItems = req.session.cart.reduce((sum, i) => sum + i.quantity, 0);
-
-    req.session.save(err => {
-      if (err) return res.status(500).json({ message: "Failed to update cart" });
-      res.json({ cart: item, totalCheckoutAmount, totalItems });
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Something went wrong" });
+  const lines = await getLines(req);
+  if (!lines.some((l) => l.productId === id)) {
+    return res.status(404).json({ message: "Item not in cart" });
   }
-};
+  const quantity = Math.min(99, Math.max(1, parseInt(req.body.quantity, 10) || 1));
+  await setQuantity(req, id, quantity);
 
-// Remove item
-const removeCartData = async (req, res) => {
-  try {
-    const { id } = req.params;
-    if (!req.session.cart) req.session.cart = [];
+  const { totalCheckoutAmount, totalItems } = await buildCart(req);
+  res.json({ totalCheckoutAmount, totalItems });
+});
 
-    req.session.cart = req.session.cart.filter(
-      item => item.productId.toString() !== id
-    );
+const removeCartData = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid product" });
 
-    let totalCheckoutAmount = 0;
-    for (const cartItem of req.session.cart) {
-      const product = await Product.findById(cartItem.productId);
-      if (product) totalCheckoutAmount += product.price * cartItem.quantity;
-    }
-
-    const totalItems = req.session.cart.reduce((sum, i) => sum + i.quantity, 0);
-
-    req.session.save(err => {
-      if (err) return res.status(500).json({ message: "Failed to remove item" });
-      res.json({ totalCheckoutAmount, totalItems });
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Something went wrong" });
-  }
-};
+  await setQuantity(req, id, 0);
+  const { totalCheckoutAmount, totalItems } = await buildCart(req);
+  res.json({ totalCheckoutAmount, totalItems });
+});
 
 module.exports = { addToCart, getCartData, updateCart, removeCartData };

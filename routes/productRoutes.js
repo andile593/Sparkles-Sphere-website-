@@ -1,45 +1,17 @@
 const express = require("express");
 const router = express.Router();
 const productController = require("../controllers/productController");
-const {
-  requireAuth,
-  checkUser,
-  checkRole,
-} = require("../middleware/authMiddleware");
+const { requireAuth, checkRole } = require("../middleware/auth");
 
-router
-  .route("/products")
-  .get(productController.getProducts);
+const adminOnly = [requireAuth, checkRole("admin")];
 
-router.post(
-  "/products/create",
-  requireAuth,
-  checkUser,
-  productController.addProduct
-);
+router.get("/products", productController.getProducts);
+router.get("/products/category/:category", productController.getProductsByCategory);
 
-router.get("/products/create", (req, res) => {
-  res.render("create");
-});
+router.get("/products/create", adminOnly, (req, res) => res.render("create"));
+router.post("/products/create", adminOnly, productController.addProduct);
 
-router.route("/product/:id").get(productController.getProduct);
-
-router.get("/product/remove/:id", productController.deleteProduct);
-
-router.get("/product/:id", productController.updateProduct);
-
-router.get(
-  "/products/category/:category",
-  productController.getProductsByCategory
-);
-
-// router
-//   .route("/admin/dashboard")
-//   .get(
-//     requireAuth,
-//     checkUser,
-//     checkRole("admin"),
-//     productController.adminDashboard
-//   );
+router.get("/product/:id", productController.getProduct);
+router.get("/product/remove/:id", adminOnly, productController.deleteProduct);
 
 module.exports = router;
