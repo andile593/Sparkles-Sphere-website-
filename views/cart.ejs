@@ -23,15 +23,16 @@
 
           <div class="cart-layout">
             <section class="cart-list" aria-label="Cart items">
-              <% carts.forEach(cart => { %>
-                <article class="cart-row" id="cartItem_<%= cart._id %>">
+              <% carts.forEach(function (cart) { %>
+                <article class="cart-row" id="cartItem_<%= cart._id %>"
+                         data-id="<%= cart._id %>" data-price="<%= cart.price %>">
                   <img class="cart-thumb" src="<%= cart.image %>" alt="<%= cart.title %>" loading="lazy" />
 
                   <div class="cart-body">
                     <div class="cart-top">
                       <h3 class="cart-title"><%= cart.title %></h3>
-                      <button class="icon-btn" type="button" aria-label="Remove <%= cart.title %>"
-                              onclick="removeCartItem('<%= cart._id %>')">
+                      <button class="icon-btn" type="button" data-action="remove"
+                              aria-label="Remove <%= cart.title %>">
                         <span class="material-symbols-outlined">delete</span>
                       </button>
                     </div>
@@ -39,13 +40,12 @@
 
                     <div class="cart-bottom">
                       <div class="qty">
-                        <button class="qty-btn" type="button" aria-label="Decrease quantity"
-                                onclick="decrementQuantity(this, '<%= cart._id %>', <%= cart.price %>)">−</button>
-                        <input type="number" class="quantity-input qty-input" value="<%= cart.quantity %>" min="1"
-                               aria-label="Quantity"
-                               onchange="updateQuantity(this, '<%= cart._id %>', <%= cart.price %>)" />
-                        <button class="qty-btn" type="button" aria-label="Increase quantity"
-                                onclick="incrementQuantity(this, '<%= cart._id %>', <%= cart.price %>)">+</button>
+                        <button class="qty-btn" type="button" data-action="dec"
+                                aria-label="Decrease quantity">&minus;</button>
+                        <input type="number" class="quantity-input qty-input"
+                               value="<%= cart.quantity %>" min="1" aria-label="Quantity" />
+                        <button class="qty-btn" type="button" data-action="inc"
+                                aria-label="Increase quantity">+</button>
                       </div>
                       <p class="cart-line-total" id="totalPrice_<%= cart._id %>">
                         R<%= (cart.price * cart.quantity).toFixed(2) %>
@@ -53,25 +53,25 @@
                     </div>
                   </div>
                 </article>
-              <% }) %>
+              <% }); %>
             </section>
 
             <aside class="summary-card">
               <h2>Order summary</h2>
               <div class="sum-lines" id="cartSummary">
-                <% carts.forEach(cart => { %>
+                <% carts.forEach(function (cart) { %>
                   <div class="sum-line" id="summaryItem_<%= cart._id %>">
                     <p class="item"><%= cart.title %></p>
                     <p>(<%= cart.quantity %>)</p>
                   </div>
-                <% }) %>
+                <% }); %>
               </div>
               <div class="sum-total">
                 <span>Total</span>
                 <span class="sum-amount" id="totalPrice">R<%= Number(totalCheckoutAmount).toFixed(2) %></span>
               </div>
-              <a class="btn btn-primary" href="#">Checkout</a>
-              <p class="sum-note">🔒 Secure payment with PayFast · Delivery in 3–5 working days</p>
+              <a class="btn btn-primary" href="/checkout">Checkout</a>
+              <p class="sum-note">🔒 Secure payment with PayFast &middot; Delivery in 3&ndash;5 working days</p>
             </aside>
           </div>
         <% } %>
@@ -82,20 +82,34 @@
 
     <script src="../js/part.js"></script>
     <script>
-      function incrementQuantity(btn, cartId, price) {
-        const input = btn.parentElement.querySelector(".quantity-input");
-        input.stepUp();
-        updateQuantity(input, cartId, price);
-      }
+      const cartRoot = document.getElementById("cartRoot");
 
-      function decrementQuantity(btn, cartId, price) {
-        const input = btn.parentElement.querySelector(".quantity-input");
-        input.stepDown();
-        updateQuantity(input, cartId, price);
-      }
+      // one listener for every cart button (works after the DOM changes too)
+      cartRoot.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        const row = btn && btn.closest(".cart-row");
+        if (!row) return;
+
+        const { id, price } = row.dataset;
+        const action = btn.dataset.action;
+
+        if (action === "remove") return removeCartItem(id);
+
+        const input = row.querySelector(".quantity-input");
+        if (action === "inc") input.stepUp();
+        if (action === "dec") input.stepDown();
+        updateQuantity(input, id, Number(price));
+      });
+
+      // typing a quantity directly
+      cartRoot.addEventListener("change", (e) => {
+        if (!e.target.matches(".quantity-input")) return;
+        const row = e.target.closest(".cart-row");
+        updateQuantity(e.target, row.dataset.id, Number(row.dataset.price));
+      });
 
       async function updateQuantity(input, cartId, price) {
-        const quantity = Math.max(1, parseInt(input.value) || 1);
+        const quantity = Math.max(1, parseInt(input.value, 10) || 1);
         input.value = quantity;
         document.getElementById(`totalPrice_${cartId}`).innerText =
           `R${(price * quantity).toFixed(2)}`;
@@ -111,8 +125,9 @@
             document.getElementById("totalPrice").innerText =
               `R${data.totalCheckoutAmount.toFixed(2)}`;
             const summaryItem = document.getElementById(`summaryItem_${cartId}`);
-            if (summaryItem)
+            if (summaryItem) {
               summaryItem.querySelector("p:nth-child(2)").innerText = `(${quantity})`;
+            }
           }
         } catch (err) {
           console.error(err);
@@ -138,7 +153,7 @@
           if (count) count.innerText = `${remaining} item${remaining === 1 ? "" : "s"}`;
 
           if (remaining === 0 || data.totalCheckoutAmount === 0) {
-            document.getElementById("cartRoot").innerHTML = `
+            cartRoot.innerHTML = `
               <div class="empty-cart-card">
                 <div class="big">🛒</div>
                 <h2>Your cart is empty</h2>

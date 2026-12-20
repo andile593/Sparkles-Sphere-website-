@@ -12,6 +12,7 @@ const authRoutes = require("./routes/authRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const { checkUser } = require("./middleware/auth");
+const checkoutRoutes = require("./routes/checkoutRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -54,6 +55,7 @@ app.use("/", productRoutes);
 app.use("/", cartRoutes);
 app.use("/", authRoutes);
 app.use("/", adminRoutes);
+app.use("/", checkoutRoutes);
 
 app.use((req, res) => res.status(404).send("Page not found"));
 app.use(errorHandler); 

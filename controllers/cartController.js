@@ -96,4 +96,4 @@ const removeCartData = asyncHandler(async (req, res) => {
   res.json({ totalCheckoutAmount, totalItems });
 });
 
-module.exports = { addToCart, getCartData, updateCart, removeCartData };
+module.exports = { addToCart, getCartData, updateCart, removeCartData, buildCart };

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('./partials/headInfo') %>
+  </head>
+  <body>
+    <%- include('./partials/nav') %>
+
+    <main class="container cart-page">
+      <div class="cart-head">
+        <h1>Checkout</h1>
+        <a href="/cart">&larr; Back to cart</a>
+      </div>
+
+      <div class="cart-layout">
+        <form action="/checkout" method="POST" class="form-card" novalidate>
+          <h2>Delivery details</h2>
+          <div class="form-grid two">
+
+            <div class="field full">
+              <label for="name">Full name</label>
+              <input class="input" id="name" name="name" type="text" required autocomplete="name" value="<%= values.name %>" />
+              <div class="field-error"><%= errors.name || '' %></div>
+            </div>
+
+            <div class="field full">
+              <label for="phone">Phone number</label>
+              <input class="input" id="phone" name="phone" type="tel" required autocomplete="tel" value="<%= values.phone %>" placeholder="e.g. 082 000 0000" />
+              <div class="field-error"><%= errors.phone || '' %></div>
+            </div>
+
+            <div class="field full">
+              <label for="address">Street address</label>
+              <input class="input" id="address" name="address" type="text" required autocomplete="street-address" value="<%= values.address %>" />
+              <div class="field-error"><%= errors.address || '' %></div>
+            </div>
+
+            <div class="field">
+              <label for="area">Suburb</label>
+              <input class="input" id="area" name="area" type="text" value="<%= values.area %>" />
+            </div>
+
+            <div class="field">
+              <label for="city">City</label>
+              <input class="input" id="city" name="city" type="text" required autocomplete="address-level2" value="<%= values.city %>" />
+              <div class="field-error"><%= errors.city || '' %></div>
+            </div>
+
+            <div class="field">
+              <label for="province">Province</label>
+              <select class="input" id="province" name="province" required>
+                <option value="">Choose...</option>
+                <% provinces.forEach(function (p) { %>
+                  <option value="<%= p %>"<%= values.province === p ? ' selected' : '' %>><%= p %></option>
+                <% }); %>
+              </select>
+              <div class="field-error"><%= errors.province || '' %></div>
+            </div>
+
+            <div class="field">
+              <label for="zip">Postal code</label>
+              <input class="input" id="zip" name="zip" type="text" inputmode="numeric" maxlength="4" required autocomplete="postal-code" value="<%= values.zip %>" />
+              <div class="field-error"><%= errors.zip || '' %></div>
+            </div>
+
+            <div class="full">
+              <button class="btn btn-primary btn-block" type="submit">Pay R<%= total.toFixed(2) %> with PayFast</button>
+            </div>
+          </div>
+        </form>
+
+        <aside class="summary-card">
+          <h2>Order summary</h2>
+          <div class="sum-lines">
+            <% items.forEach(function (i) { %>
+              <div class="sum-line">
+                <p><%= i.title %> &times; <%= i.quantity %></p>
+                <p>R<%= (i.price * i.quantity).toFixed(2) %></p>
+              </div>
+            <% }); %>
+          </div>
+          <div class="sum-total">
+            <span>Total</span>
+            <span class="sum-amount">R<%= total.toFixed(2) %></span>
+          </div>
+          <p class="sum-note">You'll pay on PayFast's secure page. Delivery in 3&ndash;5 working days.</p>
+        </aside>
+      </div>
+    </main>
+
+    <%- include('./partials/footer') %>
+    <script src="../js/part.js"></script>
+  </body>
+</html>

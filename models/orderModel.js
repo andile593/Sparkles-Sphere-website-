@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 
 const orderSchema = new mongoose.Schema({
   user: [
-     {
+    {
       type: mongoose.Schema.Types.ObjectId,
       required: true,
     },
@@ -71,6 +71,8 @@ const orderSchema = new mongoose.Schema({
     enum: ["Pending", "Paid", "Failed"],
     default: "Pending",
   },
+  paymentRef: String, 
+  paidAt: Date,
 });
 
 module.exports = mongoose.model("Order", orderSchema);

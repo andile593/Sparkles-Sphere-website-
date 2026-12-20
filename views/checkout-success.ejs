@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('./partials/headInfo') %>
+    <% if (autoRefresh) { %><meta http-equiv="refresh" content="5" /><% } %>
+  </head>
+  <body>
+    <%- include('./partials/nav') %>
+
+    <main class="container cart-page">
+      <div class="empty-cart-card">
+        <% if (order.paymentStatus === 'Paid') { %>
+          <div class="big">🎉</div>
+          <h2>Thank you, payment received</h2>
+          <p>Order #<%= String(order._id).slice(-6).toUpperCase() %> &middot; R<%= Number(order.totalCheckoutAmount).toFixed(2) %>. We'll deliver within 3&ndash;5 working days.</p>
+          <a class="btn btn-primary" href="/products">Keep shopping</a>
+
+        <% } else if (order.paymentStatus === 'Failed') { %>
+          <div class="big">⚠️</div>
+          <h2>Payment didn't go through</h2>
+          <p>Nothing was charged. You can go back to your cart and try again.</p>
+          <a class="btn btn-primary" href="/cart">Back to cart</a>
+
+        <% } else { %>
+          <div class="big">⏳</div>
+          <h2>Confirming your payment&hellip;</h2>
+          <p>This page updates by itself. If you've already paid, it only takes a few seconds.</p>
+          <a class="btn btn-outline" href="/checkout/success?order=<%= order._id %>">Check again</a>
+        <% } %>
+      </div>
+    </main>
+
+    <%- include('./partials/footer') %>
+    <script src="../js/part.js"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('./partials/headInfo') %>
+  </head>
+  <body>
+    <%- include('./partials/nav') %>
+
+    <main class="container cart-page">
+      <div class="empty-cart-card">
+        <div class="big">🔒</div>
+        <h2>Taking you to PayFast&hellip;</h2>
+        <p>You'll pay R<%= amount %> on PayFast's secure page.</p>
+        <form id="pf" action="<%= action %>" method="POST">
+          <% fields.forEach(function (f) { %>
+            <input type="hidden" name="<%= f[0] %>" value="<%= f[1] %>" />
+          <% }); %>
+          <button class="btn btn-primary" type="submit">Continue to PayFast</button>
+        </form>
+      </div>
+    </main>
+
+    <script>document.getElementById("pf").submit();</script>
+  </body>
+</html>
