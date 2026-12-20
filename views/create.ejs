@@ -1,3 +1,14 @@
+<%
+  const fe = locals.errors || {};
+  const fv = locals.values || {};
+  const categories = [
+    { value: 'Products', label: 'Products' },
+    { value: 'Best-selling', label: 'Best-selling' },
+    { value: 'Home', label: 'Home' },
+    { value: 'Car-essentials', label: 'Car Essentials' },
+    { value: 'Drinks', label: 'Drinks' },
+  ];
+-%>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -12,7 +23,7 @@
           <span class="eyebrow">Admin</span>
           <h1 class="section-title">Post new product</h1>
         </div>
-        <a class="btn btn-outline" href="/products">← Back to products</a>
+        <a class="btn btn-outline" href="/products">&larr; Back to products</a>
       </div>
 
       <div class="admin-grid">
@@ -21,42 +32,43 @@
 
             <div class="field">
               <label for="title">Title</label>
-              <input class="input" id="title" type="text" name="title" required placeholder="e.g. Microfibre cloth set" />
-              <div class="error title field-error"></div>
+              <input class="input" id="title" type="text" name="title" required
+                     value="<%= fv.title || '' %>" placeholder="e.g. Microfibre cloth set" />
+              <div class="error title field-error"><%= fe.title || '' %></div>
             </div>
 
             <div class="field">
               <label for="image">Image URL</label>
-              <input class="input" id="image" type="url" name="image" required placeholder="https://..." />
+              <input class="input" id="image" type="url" name="image" required
+                     value="<%= fv.image || '' %>" placeholder="https://..." />
               <span class="field-hint">Paste a direct link to the image. The preview updates as you type.</span>
-              <div class="error image field-error"></div>
+              <div class="error image field-error"><%= fe.image || '' %></div>
             </div>
 
             <div class="form-grid two">
               <div class="field">
                 <label for="category">Category</label>
                 <select class="input" id="category" name="category" required>
-                  <option value="Products">Products</option>
-                  <option value="Best-selling">Best-selling</option>
-                  <option value="Home">Home</option>
-                  <option value="Car-essentials">Car Essentials</option>
-                  <option value="Drinks">Drinks</option>
+                  <% categories.forEach(function (c) { %>
+                    <option value="<%= c.value %>"<%= fv.category === c.value ? ' selected' : '' %>><%= c.label %></option>
+                  <% }); %>
                 </select>
-                <div class="error category field-error"></div>
+                <div class="error category field-error"><%= fe.category || '' %></div>
               </div>
 
               <div class="field">
                 <label for="price">Price (R)</label>
-                <input class="input" id="price" type="text" inputmode="decimal" name="price" required placeholder="e.g. 199" />
-                <div class="error price field-error"></div>
+                <input class="input" id="price" type="text" inputmode="decimal" name="price" required
+                       value="<%= fv.price || '' %>" placeholder="e.g. 199" />
+                <div class="error price field-error"><%= fe.price || '' %></div>
               </div>
             </div>
 
             <div class="field">
               <label for="description">Description</label>
               <textarea class="input" id="description" name="description" rows="6" required
-                placeholder="What is it, what's it made of, why will customers like it?"></textarea>
-              <div class="error description field-error"></div>
+                placeholder="What is it, what is it made of, why will customers like it?"><%= fv.description || '' %></textarea>
+              <div class="error description field-error"><%= fe.description || '' %></div>
             </div>
 
             <button class="btn btn-primary btn-block form-button" type="submit">Post product</button>
@@ -82,29 +94,35 @@
     <script src="../js/part.js"></script>
     <script>
       const f = document.getElementById("productForm");
+      const el = f.elements;
       const pvMedia = document.getElementById("pvMedia");
       const pvTitle = document.getElementById("pvTitle");
       const pvDesc = document.getElementById("pvDesc");
       const pvPrice = document.getElementById("pvPrice");
 
-      f.title.addEventListener("input", () => {
-        pvTitle.textContent = f.title.value || "Product title";
+      el.title.addEventListener("input", () => {
+        pvTitle.textContent = el.title.value || "Product title";
       });
-      f.description.addEventListener("input", () => {
-        pvDesc.textContent = f.description.value || "Your description will appear here.";
+      el.description.addEventListener("input", () => {
+        pvDesc.textContent = el.description.value || "Your description will appear here.";
       });
-      f.price.addEventListener("input", () => {
-        pvPrice.textContent = "R" + (f.price.value || "0");
+      el.price.addEventListener("input", () => {
+        pvPrice.textContent = "R" + (el.price.value || "0");
       });
-      f.image.addEventListener("input", () => {
-        const url = f.image.value.trim();
+      el.image.addEventListener("input", () => {
+        const url = el.image.value.trim();
         if (!url) { pvMedia.textContent = "Image preview"; return; }
         const img = new Image();
         img.onload = () => { pvMedia.innerHTML = ""; pvMedia.appendChild(img); };
-        img.onerror = () => { pvMedia.textContent = "Couldn't load that image"; };
+        img.onerror = () => { pvMedia.textContent = "Could not load that image"; };
         img.alt = "Preview";
         img.src = url;
       });
+
+      // refresh the preview from values restored after a failed submit
+      [el.title, el.description, el.price, el.image].forEach((input) =>
+        input.dispatchEvent(new Event("input"))
+      );
     </script>
   </body>
 </html>

@@ -1,73 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <%- include('./partials/headInfo') %>
-  </head>
-  <body>
-    <%- include('./partials/nav') %>
 
-    <% if (user && user.role === 'admin') { %>
+<head>
+  <%- include('./partials/headInfo') %>
+</head>
+
+<body>
+  <%- include('./partials/nav') %>
+
+    <% if (user && user.role==='admin' ) { %>
       <div class="admin-bar">
         <div class="container">
           <span>Admin mode</span>
           <a class="btn btn-primary" href="/products/create">+ Add product</a>
         </div>
       </div>
-    <% } %>
+      <% } %>
 
-    <%
-      const sections = [
-        { id: 'all',  title: 'Products',       items: allProducts },
-        { id: 'best', title: 'Best Selling',   items: bestSellingProducts },
-        { id: 'home', title: 'Home',           items: homeProducts },
-        { id: 'car',  title: 'Car Essentials', items: carProducts },
-      ];
-    %>
+        <% const sections=[ { id: 'all' , title: 'Products' , items: allProducts }, { id: 'best' , title: 'Best Selling'
+          , items: bestSellingProducts }, { id: 'home' , title: 'Home' , items: homeProducts }, { id: 'car' ,
+          title: 'Car Essentials' , items: carProducts }, { id: 'drinks' , title: 'Drinks' , items: drinkProducts }, ];
+          %>
 
-    <header class="page-hero">
-      <div class="container">
-        <h1>Shop</h1>
-        <p>Quality essentials for your home and your car.</p>
-        <nav class="chip-nav" aria-label="Product categories">
-          <% sections.forEach(s => { %>
-            <a class="chip" href="#<%= s.id %>"><%= s.title %></a>
-          <% }) %>
-        </nav>
-      </div>
-    </header>
+          <header class="page-hero">
+            <div class="container">
+              <h1>Shop</h1>
+              <p>Quality essentials for your home and your car.</p>
+              <nav class="chip-nav" aria-label="Product categories">
+                <% sections.forEach(s=> { %>
+                  <a class="chip" href="#<%= s.id %>">
+                    <%= s.title %>
+                  </a>
+                  <% }) %>
+              </nav>
+            </div>
+          </header>
 
-    <main class="container" style="padding-bottom:3rem;">
-      <% sections.forEach(s => { %>
-        <section class="catalog-section" id="<%= s.id %>">
-          <div class="section-head">
-            <h2 class="section-title"><%= s.title %></h2>
-          </div>
-          <div class="grid">
-            <% if (s.items && s.items.length) { %>
-              <% s.items.forEach(product => { %>
-                <%- include('./partials/productCard', { product, user }) %>
+          <main class="container" style="padding-bottom:3rem;">
+            <% sections.forEach(s=> { %>
+              <section class="catalog-section" id="<%= s.id %>">
+                <div class="section-head">
+                  <h2 class="section-title">
+                    <%= s.title %>
+                  </h2>
+                </div>
+                <div class="grid">
+                  <% if (s.items && s.items.length) { %>
+                    <% s.items.forEach(product=> { %>
+                      <%- include('./partials/productCard', { product, user }) %>
+                        <% }) %>
+                          <% } else { %>
+                            <div class="empty-state">Nothing here yet. Check back soon.</div>
+                            <% } %>
+                </div>
+              </section>
               <% }) %>
-            <% } else { %>
-              <div class="empty-state">Nothing here yet. Check back soon.</div>
-            <% } %>
-          </div>
-        </section>
-      <% }) %>
-    </main>
+          </main>
 
-    <%- include('./partials/footer') %>
+          <%- include('./partials/footer') %>
 
-    <script src="../js/part.js"></script>
-    <script>
-      async function removeProduct(productId) {
-        if (!confirm("Delete this product?")) return;
-        try {
-          await fetch(`/product/remove/${productId}`, { method: "GET" });
-          window.location.reload();
-        } catch (error) {
-          console.error("Error during fetch:", error);
-        }
-      }
-    </script>
-  </body>
+            <script src="../js/part.js"></script>
+            <script>
+              async function removeProduct(productId) {
+                if (!confirm("Delete this product?")) return;
+                try {
+                  const res = await fetch(`/products/${productId}`, {
+                    method: "DELETE",
+                    headers: { Accept: "application/json" },
+                  });
+                  if (!res.ok) {
+                    const data = await res.json().catch(() => ({}));
+                    alert(data.error || "Could not delete the product.");
+                    return;
+                  }
+                  window.location.reload();
+                } catch (err) {
+                  console.error(err);
+                  alert("Could not delete the product.");
+                }
+              }
+            </script>
+</body>
+
 </html>
