@@ -7,150 +7,184 @@
     <div class="wrap">
       <%- include('./partials/nav') %>
 
-      <div class="hero-sec">
-        <div class="hero-wrap">
-          <img src="../images/everdrop.jpg" alt="" />
-          <div class="sub-sec">
-            <h1>Clean your environment, get the best sensation</h1>
+      <!-- HERO -->
+      <header class="hero" style="--hero-img: url('/images/everdrop.jpg')">
+        <div class="container">
+          <div class="hero-inner">
+            <span class="eyebrow">Sparkles Cleaning</span>
+            <h1>Clean your environment, get the <em>best sensation</em></h1>
             <p>
-              A clean and fresh appearance that is inviting to customers as your
-              building is cleaned by skilled and experienced personnel who pay
-              attention to detail.
+              A clean, fresh space that welcomes your customers. Your building
+              is cared for by skilled, experienced people who pay attention to
+              detail.
             </p>
-            <a href="/contact">
-              <button>Book now</button>
-            </a>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/contact">Book now</a>
+              <a class="btn btn-ghost" href="/services">Our services</a>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="wwo-sec">
-        <div class="intro-wwo">
-          <h1>What we offer?</h1>
-          <p>
-            We clean for all sizes of business, small, medium, large, private
-            owned and government.
-          </p>
-        </div>
-        <div class="brief-wwo">
-          <div class="brief-component">
-            <img class="icon" src="../images/bed.png" alt="A bed" />
-            <h3 class="subheading">Residential Cleaning</h3>
-            <p>
-              Our company caters cleaning for all types of residential property,
-              flats, townhouses, semi-detached houses, duet houses, holiday
-              apartments, shops or office blocks.
-            </p>
-            <a href="/services">view More</a>
-          </div>
-          <div class="brief-component">
-            <img class="icon" src="../images/handshake.png" alt="Hand shake" />
-            <h3 class="subheading">Commercial</h3>
-            <p>
-              Commercial cleaning services is provisional to the corparate
-              buildings. Corparate buildings which we work on are corparate
-              offices, airports, hotels, shopping malls, hospitals, doctor's
-              rooms, banks, educational institutions and warehouses.
-            </p>
-            <a href="/services">View More</a>
-          </div>
-          <div class="brief-component">
-            <img class="icon" src="../images/star.png" alt="Half Filled Star" />
-            <h3 class="subheading">Construction</h3>
-            <p>
-              Construction cleaning helps with the outcome of your building
-              after it has been built. We clean the interior which will reduce
-              the amount of work left after the whole construction.
-            </p>
-            <a href="/services">View more</a>
-          </div>
-          <div class="brief-component">
-            <img class="icon" src="../images/home.png" alt="Half Filled Star" />
-            <h3 class="subheading">Rental Property</h3>
-            <p>
-              We provide rental properties with an affordable price listing.
-            </p>
-            <a href="/services">View more</a>
-          </div>
-        </div>
-      </div>
-      <div class="about-sec">
-        <div class="about-subsec1">
-          <h2>About us</h2>
-          <p>
-            Green Bear is a 100% black owned business. We've customize our
-            services to meet your unique needs, residential and commercial
-            cleaning that you may have. You can hire us with confidence that we
-            will be able to meet all your commercial buliding and office
-            cleaning services professionally, affordable and efficiently.
-          </p>
-          <button>Read more</button>
-        </div>
-        <div class="about-subsec2">
-          <img
-            src="../images/glass-cleaning.jpg"
-            alt="Cleaning Windows"
-            class="about-img"
-          />
-        </div>
-      </div>
-      <div class="product-sec">
-        <div class="cta-store">
-          <h2 class="store-subtitle">New Collection</h2>
-        </div>
+      </header>
 
-        <div class="products-wrap">
-          <% newProducts.forEach(product => { %>
-          <a class="product-link" href="/product/<%= product._id %>">
-              <div class="product">
-                <img
-                  class="product-img"
-                  src="<%= product.image %>"
-                  alt="<%= product.title %>"
-                />
-                <h3 class="products-name"><%= product.title %></h3>
-                <p class="product-description"><%= product.description %></p>
-                <p class="products-amount">R<%= product.price %></p>
-                <% if (user && user.role === 'admin') { %>
-                <div class="delete-product">
-                  <button
-                    onclick="event.stopPropagation(); removeProduct('<%= product._id %>')"
-                  >
-                    Delete
-                  </button>
-                </div>
-                <% } %>
-              </div>
-            </a>
-          <% }) %>
+      <!-- TRUST STRIP -->
+      <section class="trust" aria-label="Why customers trust us">
+        <div class="container trust-grid">
+          <div class="trust-item"><span class="dot">✓</span> 100% black-owned</div>
+          <div class="trust-item"><span class="dot">✓</span> Skilled, experienced staff</div>
+          <div class="trust-item"><span class="dot">✓</span> Affordable pricing</div>
+          <div class="trust-item"><span class="dot">✓</span> Small to large sites</div>
         </div>
+      </section>
 
-        <div class="cta-link">
-          <button class="more-pro">
-            <a href="/products">More products</a>
-          </button>
-        </div>
-      </div>
-      <div class="wou">
-        <div class="wou-img">
-          <img src="../images/scrub.jpg" alt="" />
-        </div>
-        <div class="wou-info">
-          <h1>Why Choose us</h1>
-          <div class="symbols">
-            <div>1</div>
-            <div>2</div>
-            <div>3</div>
+      <!-- SERVICES -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head center">
+            <span class="eyebrow">What we offer</span>
+            <h2 class="section-title">Cleaning for every kind of space</h2>
+            <p class="section-sub">
+              Small, medium or large, privately owned or government, we clean
+              them all.
+            </p>
           </div>
-          <div class="cont">
-            <h3>Prioritize our Customers</h3>
-            <h3>Connected with our Clients</h3>
-            <h3>Provide the best services</h3>
+
+          <div class="services-grid">
+            <article class="service-card">
+              <div class="service-icon"><img src="../images/bed.png" alt="" /></div>
+              <h3>Residential Cleaning</h3>
+              <p>
+                Flats, townhouses, semi-detached and duet houses, holiday
+                apartments, shops and office blocks.
+              </p>
+              <a class="service-link" href="/services">View more →</a>
+            </article>
+
+            <article class="service-card">
+              <div class="service-icon"><img src="../images/handshake.png" alt="" /></div>
+              <h3>Commercial</h3>
+              <p>
+                Corporate offices, airports, hotels, malls, hospitals, doctors'
+                rooms, banks, schools and warehouses.
+              </p>
+              <a class="service-link" href="/services">View more →</a>
+            </article>
+
+            <article class="service-card">
+              <div class="service-icon"><img src="../images/star.png" alt="" /></div>
+              <h3>Construction</h3>
+              <p>
+                A thorough interior clean after the build, so there is far less
+                left to do once construction wraps up.
+              </p>
+              <a class="service-link" href="/services">View more →</a>
+            </article>
+
+            <article class="service-card">
+              <div class="service-icon"><img src="../images/home.png" alt="" /></div>
+              <h3>Rental Property</h3>
+              <p>Reliable turnover cleaning for rental properties at an affordable price.</p>
+              <a class="service-link" href="/services">View more →</a>
+            </article>
           </div>
         </div>
-      </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="section" style="background:#fff;">
+        <div class="container split">
+          <div class="split-copy">
+            <span class="eyebrow">About us</span>
+            <h2 class="section-title">Tailored to your unique needs</h2>
+            <p>
+              Green Bear is a 100% black-owned business. We customise our
+              services to your residential or commercial requirements. Hire us
+              with confidence: we deliver professional, affordable and
+              efficient cleaning for your buildings and offices.
+            </p>
+            <div class="badge-row">
+              <span class="badge">Professional</span>
+              <span class="badge">Affordable</span>
+              <span class="badge">Efficient</span>
+            </div>
+            <a class="btn btn-outline" href="/about">Read more</a>
+          </div>
+          <div class="split-media">
+            <img src="../images/glass-cleaning.jpg" alt="Cleaning windows" loading="lazy" />
+          </div>
+        </div>
+      </section>
+
+      <!-- NEW COLLECTION -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Store</span>
+              <h2 class="section-title">New Collection</h2>
+            </div>
+            <a class="btn btn-outline" href="/products">More products</a>
+          </div>
+
+          <div class="rail">
+            <% newProducts.forEach(product => { %>
+              <%- include('./partials/productCard', { product, user }) %>
+            <% }) %>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHY US -->
+      <section class="section" style="padding-top:0;">
+        <div class="container">
+          <div class="section-head center">
+            <span class="eyebrow">Why choose us</span>
+            <h2 class="section-title">Built around you</h2>
+          </div>
+          <div class="why-grid">
+            <div class="why-card">
+              <div class="why-num">1</div>
+              <h3>We prioritise our customers</h3>
+              <p>Your needs come first, from the first call to the final walkthrough.</p>
+            </div>
+            <div class="why-card">
+              <div class="why-num">2</div>
+              <h3>Connected with our clients</h3>
+              <p>Clear communication and long-term relationships, not one-off jobs.</p>
+            </div>
+            <div class="why-card">
+              <div class="why-num">3</div>
+              <h3>We provide the best service</h3>
+              <p>Trained staff, attention to detail and consistent quality every visit.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="section" style="padding-top:0;">
+        <div class="container">
+          <div class="cta-banner">
+            <h2>Ready for a spotless space?</h2>
+            <p>Tell us about your property and we'll put together a quote that fits.</p>
+            <a class="btn btn-primary" href="/contact">Get a quote</a>
+          </div>
+        </div>
+      </section>
 
       <%- include('./partials/footer') %>
     </div>
+
+    <script src="../js/part.js"></script>
+    <script>
+      async function removeProduct(productId) {
+        if (!confirm("Delete this product?")) return;
+        try {
+          await fetch(`/product/remove/${productId}`, { method: "GET" });
+          window.location.reload();
+        } catch (error) {
+          console.error("Error during fetch:", error);
+        }
+      }
+    </script>
   </body>
-  <script src="../js/part.js"></script>
 </html>

@@ -1,0 +1,17 @@
+<article class="card">
+  <a class="card-link" href="/product/<%= product._id %>">
+    <div class="card-media">
+      <img src="<%= product.image %>" alt="<%= product.title %>" loading="lazy" />
+    </div>
+    <div class="card-body">
+      <h3 class="card-title"><%= product.title %></h3>
+      <p class="card-desc"><%= product.description %></p>
+      <p class="card-price">R<%= product.price %></p>
+    </div>
+  </a>
+  <% if (user && user.role === 'admin') { %>
+    <div class="card-admin">
+      <button class="card-delete" onclick="removeProduct('<%= product._id %>')">Delete</button>
+    </div>
+  <% } %>
+</article>

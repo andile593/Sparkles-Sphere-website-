@@ -1,93 +1,85 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <%- include('./partials/headInfo') %>
   </head>
-
   <body>
     <%- include('./partials/nav') %>
-    <div class="product-cover">
-      <div class="cart-cont">
-        <div class="cart-wrap">
-          <% if (carts.length===0) { %>
-          <div class="empty-cart">
-            <h2>Your cart is empty!!</h2>
-            <button><a href="./products">Continue shopping</a></button>
-          </div>
-          <% } else { %>
-          <div class="available-cart">
-            <div class="cart-items">
-              <h1 class="cart-headline">My cart</h1>
-              <% carts.forEach(cart=> { %>
-              <div class="cartItem" id="cartItem_<%= cart._id %>">
-                <div class="img-wrapper">
-                  <img
-                  class="cart-img"
-                  src="<%= cart.image %>"
-                  alt="<%= cart.title %>"
-                />
-                </div>
-                <div class="cart-props">
-                  <p class="cart-name"><%= cart.title %></p>
-                  <span
-                    class="material-symbols-outlined delete-btn"
-                    onclick="removeCartItem('<%= cart._id %>')"
-                  >
-                    delete
-                  </span>
 
-                  <h3 class="amount cart-price" id="totalPrice_<%= cart._id %>">
-                    R<%= cart.price * cart.quantity %>,00
-                  </h3>
-                  <div class="input-wrap">
-                    <button
-                      class="quantity-btn"
-                      onclick="decrementQuantity(this, '<%= cart._id %>', <%= cart.price %>)"
-                    >
-                      -
-                    </button>
-                    <input
-                      type="number"
-                      class="quantity-input"
-                      value="<%= cart.quantity %>"
-                      min="1"
-                      onchange="updateQuantity(this, '<%= cart._id %>', <%= cart.price %>)"
-                    />
-                    <button
-                      class="quantity-btn"
-                      onclick="incrementQuantity(this, '<%= cart._id %>', <%= cart.price %>)"
-                    >
-                      +
-                    </button>
+    <main class="container cart-page">
+      <div id="cartRoot">
+        <% if (carts.length === 0) { %>
+          <div class="empty-cart-card">
+            <div class="big">🛒</div>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added anything yet.</p>
+            <a class="btn btn-primary" href="/products">Continue shopping</a>
+          </div>
+        <% } else { %>
+          <div class="cart-head">
+            <h1>My cart</h1>
+            <span id="cartCount"><%= carts.length %> item<%= carts.length === 1 ? '' : 's' %></span>
+          </div>
+
+          <div class="cart-layout">
+            <section class="cart-list" aria-label="Cart items">
+              <% carts.forEach(cart => { %>
+                <article class="cart-row" id="cartItem_<%= cart._id %>">
+                  <img class="cart-thumb" src="<%= cart.image %>" alt="<%= cart.title %>" loading="lazy" />
+
+                  <div class="cart-body">
+                    <div class="cart-top">
+                      <h3 class="cart-title"><%= cart.title %></h3>
+                      <button class="icon-btn" type="button" aria-label="Remove <%= cart.title %>"
+                              onclick="removeCartItem('<%= cart._id %>')">
+                        <span class="material-symbols-outlined">delete</span>
+                      </button>
+                    </div>
+                    <p class="cart-unit">R<%= Number(cart.price).toFixed(2) %> each</p>
+
+                    <div class="cart-bottom">
+                      <div class="qty">
+                        <button class="qty-btn" type="button" aria-label="Decrease quantity"
+                                onclick="decrementQuantity(this, '<%= cart._id %>', <%= cart.price %>)">−</button>
+                        <input type="number" class="quantity-input qty-input" value="<%= cart.quantity %>" min="1"
+                               aria-label="Quantity"
+                               onchange="updateQuantity(this, '<%= cart._id %>', <%= cart.price %>)" />
+                        <button class="qty-btn" type="button" aria-label="Increase quantity"
+                                onclick="incrementQuantity(this, '<%= cart._id %>', <%= cart.price %>)">+</button>
+                      </div>
+                      <p class="cart-line-total" id="totalPrice_<%= cart._id %>">
+                        R<%= (cart.price * cart.quantity).toFixed(2) %>
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </article>
               <% }) %>
-            </div>
-          </div>
+            </section>
 
-          <div class="checkout-wrap">
-            <h2 class="summary-title">Cart Summary</h2>
-            <div class="cart-summ-wrap" id="cartSummary">
-              <% carts.forEach(cart=> { %>
-              <div class="item-props" id="summaryItem_<%= cart._id %>">
-                <p class="item"><%= cart.title %></p>
-                <p>(<%= cart.quantity %>)</p>
+            <aside class="summary-card">
+              <h2>Order summary</h2>
+              <div class="sum-lines" id="cartSummary">
+                <% carts.forEach(cart => { %>
+                  <div class="sum-line" id="summaryItem_<%= cart._id %>">
+                    <p class="item"><%= cart.title %></p>
+                    <p>(<%= cart.quantity %>)</p>
+                  </div>
+                <% }) %>
               </div>
-              <% }) %>
-            </div>
-            <span class="total-cont">Total:</span>
-            <span class="total-price" id="totalPrice"
-              >R<%= totalCheckoutAmount %>.00</span
-            >
-            <button><a href="#">Checkout</a></button>
+              <div class="sum-total">
+                <span>Total</span>
+                <span class="sum-amount" id="totalPrice">R<%= Number(totalCheckoutAmount).toFixed(2) %></span>
+              </div>
+              <a class="btn btn-primary" href="#">Checkout</a>
+              <p class="sum-note">🔒 Secure payment with PayFast · Delivery in 3–5 working days</p>
+            </aside>
           </div>
-          <% } %>
-        </div>
+        <% } %>
       </div>
+    </main>
 
-      <%- include('./partials/footer') %>
-    </div>
+    <%- include('./partials/footer') %>
+
     <script src="../js/part.js"></script>
     <script>
       function incrementQuantity(btn, cartId, price) {
@@ -103,10 +95,10 @@
       }
 
       async function updateQuantity(input, cartId, price) {
-        const quantity = parseInt(input.value) || 1;
-        document.getElementById(`totalPrice_${cartId}`).innerText = `R${(
-          price * quantity
-        ).toFixed(2)}`;
+        const quantity = Math.max(1, parseInt(input.value) || 1);
+        input.value = quantity;
+        document.getElementById(`totalPrice_${cartId}`).innerText =
+          `R${(price * quantity).toFixed(2)}`;
 
         try {
           const res = await fetch(`/cart/update/${cartId}`, {
@@ -116,16 +108,11 @@
           });
           if (res.ok) {
             const data = await res.json();
-            document.getElementById(
-              "totalPrice"
-            ).innerText = `R${data.totalCheckoutAmount.toFixed(2)}`;
-            const summaryItem = document.getElementById(
-              `summaryItem_${cartId}`
-            );
+            document.getElementById("totalPrice").innerText =
+              `R${data.totalCheckoutAmount.toFixed(2)}`;
+            const summaryItem = document.getElementById(`summaryItem_${cartId}`);
             if (summaryItem)
-              summaryItem.querySelector(
-                "p:nth-child(2)"
-              ).innerText = `(${quantity})`;
+              summaryItem.querySelector("p:nth-child(2)").innerText = `(${quantity})`;
           }
         } catch (err) {
           console.error(err);
@@ -138,22 +125,26 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
           });
-          if (res.ok) {
-            const data = await res.json();
-            document.getElementById(`cartItem_${cartId}`)?.remove();
-            document.getElementById(`summaryItem_${cartId}`)?.remove();
-            document.getElementById(
-              "totalPrice"
-            ).innerText = `R${data.totalCheckoutAmount.toFixed(2)}`;
+          if (!res.ok) return;
+          const data = await res.json();
 
-            if (data.totalCheckoutAmount === 0) {
-              document.querySelector(".available-cart").innerHTML = `
-          <div class="empty-cart">
-            <h2>Your cart is empty!!</h2>
-            <button><a href="./products">Continue shopping</a></button>
-          </div>`;
-              document.getElementById("cartSummary").innerHTML = "";
-            }
+          document.getElementById(`cartItem_${cartId}`)?.remove();
+          document.getElementById(`summaryItem_${cartId}`)?.remove();
+          document.getElementById("totalPrice").innerText =
+            `R${data.totalCheckoutAmount.toFixed(2)}`;
+
+          const remaining = document.querySelectorAll(".cart-row").length;
+          const count = document.getElementById("cartCount");
+          if (count) count.innerText = `${remaining} item${remaining === 1 ? "" : "s"}`;
+
+          if (remaining === 0 || data.totalCheckoutAmount === 0) {
+            document.getElementById("cartRoot").innerHTML = `
+              <div class="empty-cart-card">
+                <div class="big">🛒</div>
+                <h2>Your cart is empty</h2>
+                <p>Looks like you haven't added anything yet.</p>
+                <a class="btn btn-primary" href="/products">Continue shopping</a>
+              </div>`;
           }
         } catch (err) {
           console.error(err);

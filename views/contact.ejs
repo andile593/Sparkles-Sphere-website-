@@ -4,52 +4,64 @@
     <%- include('./partials/headInfo') %>
   </head>
   <body>
-    <div class="content-cover">
-      <%- include('./partials/nav') %>
+    <%- include('./partials/nav') %>
 
-      <div class="form-cover adjust">
-        <form action="/contact" method="POST" class="contact-form">
-          <label for="name">Name</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            required
-            placeholder="Your name"
-          />
-
-          <label for="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            required
-            placeholder="Your email"
-          />
-
-          <label for="subject">Subject</label>
-          <input
-            type="text"
-            id="subject"
-            name="subject"
-            placeholder="Subject"
-          />
-
-          <label for="message">Message</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="5"
-            required
-            placeholder="Your message here..."
-          ></textarea>
-
-          <button type="submit">Send Message</button>
-        </form>
+    <header class="banner">
+      <div class="container">
+        <span class="eyebrow">Contact</span>
+        <h1>Let's talk about your space</h1>
+        <p>Send us a few details and we'll get back to you with a quote.</p>
       </div>
+    </header>
 
-      <%- include('./partials/footer') %>
-    </div>
+    <section class="block">
+      <div class="container contact-grid">
+
+        <form action="/contact" method="POST" class="form-card">
+          <h2>Send us a message</h2>
+
+          <% if (typeof success !== 'undefined' && success) { %>
+            <p class="alert-success" style="margin-bottom:1rem;"><%= success %></p>
+          <% } %>
+
+          <div class="form-grid two">
+            <div class="field">
+              <label for="name">Name</label>
+              <input class="input" type="text" id="name" name="name" required placeholder="Your name" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input class="input" type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="field full">
+              <label for="subject">Subject</label>
+              <input class="input" type="text" id="subject" name="subject" placeholder="e.g. Office cleaning quote" />
+            </div>
+            <div class="field full">
+              <label for="message">Message</label>
+              <textarea class="input" id="message" name="message" rows="5" required
+                placeholder="Tell us about your property and what you need..."></textarea>
+            </div>
+            <div class="full">
+              <button class="btn btn-primary btn-block" type="submit">Send message</button>
+            </div>
+          </div>
+        </form>
+
+        <aside class="info-panel">
+          <h2>What happens next?</h2>
+          <p>Whether it's a home, an office or a building site, we tailor every clean to your needs.</p>
+          <ul class="info-list">
+            <li><span class="ic">📝</span><span>Tell us about your property and the kind of clean you need.</span></li>
+            <li><span class="ic">💬</span><span>We review your request and get back to you with a quote.</span></li>
+            <li><span class="ic">✨</span><span>We schedule the clean and leave your space spotless.</span></li>
+          </ul>
+        </aside>
+
+      </div>
+    </section>
+
+    <%- include('./partials/footer') %>
+    <script src="../js/part.js"></script>
   </body>
-  <script src="../js/part.js"></script>
 </html>

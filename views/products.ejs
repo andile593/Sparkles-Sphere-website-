@@ -1,168 +1,73 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <%- include('./partials/headInfo') %>
   </head>
   <body>
-    <%- include('./partials/nav') %> <% if (user && user.role === 'admin') { %>
-    <div class="add-product">
-      <button>
-        <a href="/products/create">Add Product</a>
-      </button>
-    </div>
+    <%- include('./partials/nav') %>
+
+    <% if (user && user.role === 'admin') { %>
+      <div class="admin-bar">
+        <div class="container">
+          <span>Admin mode</span>
+          <a class="btn btn-primary" href="/products/create">+ Add product</a>
+        </div>
+      </div>
     <% } %>
-    <div class="body-wrapper">
-      <div class="category-section">
-        <h2>Products</h2>
 
-        <div class="body-cont">
-          <div class="products-wrap">
-            <% allProducts.forEach(product => { %>
-            <a class="product-link" href="/product/<%= product._id %>">
-              <div class="product">
-                <img
-                  class="product-img"
-                  src="<%= product.image %>"
-                  alt="<%= product.title %>"
-                />
-                <h3 class="products-name"><%= product.title %></h3>
-                <p class="product-description"><%= product.description %></p>
-                <p class="products-amount">R<%= product.price %></p>
-                <% if (user && user.role === 'admin') { %>
-                <div class="delete-product">
-                  <button
-                    onclick="event.stopPropagation(); removeProduct('<%= product._id %>')"
-                  >
-                    Delete
-                  </button>
-                </div>
-                <% } %>
-              </div>
-            </a>
+    <%
+      const sections = [
+        { id: 'all',  title: 'Products',       items: allProducts },
+        { id: 'best', title: 'Best Selling',   items: bestSellingProducts },
+        { id: 'home', title: 'Home',           items: homeProducts },
+        { id: 'car',  title: 'Car Essentials', items: carProducts },
+      ];
+    %>
 
-            <% }) %>
-          </div>
-        </div>
+    <header class="page-hero">
+      <div class="container">
+        <h1>Shop</h1>
+        <p>Quality essentials for your home and your car.</p>
+        <nav class="chip-nav" aria-label="Product categories">
+          <% sections.forEach(s => { %>
+            <a class="chip" href="#<%= s.id %>"><%= s.title %></a>
+          <% }) %>
+        </nav>
       </div>
+    </header>
 
-      <div class="category-section">
-        <h2>Best Selling</h2>
-
-        <div class="body-cont">
-          <div class="products-wrap">
-            <% bestSellingProducts.forEach(product => { %>
-            <a class="product-link" href="/product/<%= product._id %>">
-              <div class="product">
-                <img
-                  class="product-img"
-                  src="<%= product.image %>"
-                  alt="<%= product.title %>"
-                />
-                <h3 class="products-name"><%= product.title %></h3>
-                <p class="product-description"><%= product.description %></p>
-                <p class="products-amount">R<%= product.price %></p>
-                <% if (user && user.role === 'admin') { %>
-                <div class="delete-product">
-                  <button
-                    onclick="event.stopPropagation(); removeProduct('<%= product._id %>')"
-                  >
-                    Delete
-                  </button>
-                </div>
-                <% } %>
-              </div>
-            </a>
-            <% }) %>
+    <main class="container" style="padding-bottom:3rem;">
+      <% sections.forEach(s => { %>
+        <section class="catalog-section" id="<%= s.id %>">
+          <div class="section-head">
+            <h2 class="section-title"><%= s.title %></h2>
           </div>
-        </div>
-      </div>
-
-      <div class="category-section">
-        <h2>Home</h2>
-
-        <div class="body-cont">
-          <div class="products-wrap">
-            <% homeProducts.forEach(product => { %>
-           <a class="product-link" href="/product/<%= product._id %>">
-              <div class="product">
-                <img
-                  class="product-img"
-                  src="<%= product.image %>"
-                  alt="<%= product.title %>"
-                />
-                <h3 class="products-name"><%= product.title %></h3>
-                <p class="product-description"><%= product.description %></p>
-                <p class="products-amount">R<%= product.price %></p>
-                <% if (user && user.role === 'admin') { %>
-                <div class="delete-product">
-                  <button
-                    onclick="event.stopPropagation(); removeProduct('<%= product._id %>')"
-                  >
-                    Delete
-                  </button>
-                </div>
-                <% } %>
-              </div>
-            </a>
-            <% }) %>
+          <div class="grid">
+            <% if (s.items && s.items.length) { %>
+              <% s.items.forEach(product => { %>
+                <%- include('./partials/productCard', { product, user }) %>
+              <% }) %>
+            <% } else { %>
+              <div class="empty-state">Nothing here yet. Check back soon.</div>
+            <% } %>
           </div>
-        </div>
-      </div>
-
-      <div class="category-section">
-        <h2>Car Essentials</h2>
-
-        <div class="body-cont">
-          <div class="products-wrap">
-            <% carProducts.forEach(product => { %>
-            <a class="product-link" href="/product/<%= product._id %>">
-              <div class="product">
-                <img
-                  class="product-img"
-                  src="<%= product.image %>"
-                  alt="<%= product.title %>"
-                />
-                <h3 class="products-name"><%= product.title %></h3>
-                <p class="product-description"><%= product.description %></p>
-                <p class="products-amount">R<%= product.price %></p>
-                <% if (user && user.role === 'admin') { %>
-                <div class="delete-product">
-                  <button
-                    onclick="event.stopPropagation(); removeProduct('<%= product._id %>')"
-                  >
-                    Delete
-                  </button>
-                </div>
-                <% } %>
-              </div>
-            </a>
-            <% }) %>
-          </div>
-        </div>
-      </div>
-
-    </div>
+        </section>
+      <% }) %>
+    </main>
 
     <%- include('./partials/footer') %>
-  </body>
 
-  <script>
-    async function removeProduct(productId) {
-      try {
-        console.log("remove button clicked");
-        const response = await fetch(`/product/remove/${productId}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        window.location.reload();
-      } catch (error) {
-        console.error("Error during fetch:", error);
+    <script src="../js/part.js"></script>
+    <script>
+      async function removeProduct(productId) {
+        if (!confirm("Delete this product?")) return;
+        try {
+          await fetch(`/product/remove/${productId}`, { method: "GET" });
+          window.location.reload();
+        } catch (error) {
+          console.error("Error during fetch:", error);
+        }
       }
-    }
-  </script>
-
-  <script src="../js/part.js"></script>
+    </script>
+  </body>
 </html>

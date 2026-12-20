@@ -6,37 +6,61 @@
   <body>
     <%- include('./partials/nav') %>
 
-    <div class="body-form">
-      <div class="form-cover">
-        <form class="signupForm">
-          <h2>Sign up</h2>
-          <label for="email">Email</label>
-          <input type="text" name="email" required />
-          <div class="email error"></div>
-          <label for="password">Password</label>
-          <input type="password" name="password" required />
-          <div class="password error"></div>
-          <p>Already a user <a href="/login">Login</a></p>
-          <button class="form-btn" type="submit">Sign up</button>
-        </form>
-      </div>
-    </div>
+    <main class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-logo"><img src="../images/leaf-1.png" alt="" /></div>
+        <h1>Create your account</h1>
+        <p class="auth-sub">Sign up to shop and track your orders.</p>
 
+        <form class="auth-form signupForm" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <div class="email error field-error"></div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="pw-wrap">
+              <input class="input" id="password" type="password" name="password" required autocomplete="new-password" placeholder="Create a password" />
+              <button class="pw-toggle" type="button">Show</button>
+            </div>
+            <div class="password error field-error"></div>
+          </div>
+
+          <button class="btn btn-primary btn-block form-btn" type="submit">Create account</button>
+        </form>
+
+        <p class="auth-alt">Already a user? <a href="/login">Log in</a></p>
+      </div>
+    </main>
+
+    <%- include('./partials/footer') %>
+
+    <script src="../js/part.js"></script>
     <script>
       const form = document.querySelector("form");
       const emailError = document.querySelector(".email.error");
       const passwordError = document.querySelector(".password.error");
+      const submitBtn = form.querySelector("button[type='submit']");
+
+      document.querySelector(".pw-toggle").addEventListener("click", (e) => {
+        const pw = form.password;
+        const show = pw.type === "password";
+        pw.type = show ? "text" : "password";
+        e.target.textContent = show ? "Hide" : "Show";
+      });
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-
-        // reset errors
         emailError.textContent = "";
         passwordError.textContent = "";
 
-        // get values
         const email = form.email.value;
         const password = form.password.value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating account…";
 
         try {
           const res = await fetch("/signup", {
@@ -45,21 +69,21 @@
             headers: { "Content-Type": "application/json" },
           });
           const data = await res.json();
-          console.log(data);
           if (data.errors) {
-            emailError.textContent = data.errors.email;
-            passwordError.textContent = data.errors.password;
+            emailError.textContent = data.errors.email || "";
+            passwordError.textContent = data.errors.password || "";
           }
           if (data.user) {
             location.assign("/");
+            return;
           }
         } catch (err) {
           console.log(err);
+          passwordError.textContent = "Something went wrong. Please try again.";
         }
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create account";
       });
     </script>
-
-    <%- include('./partials/footer') %>
   </body>
-  <script src="../js/part.js"></script>
 </html>

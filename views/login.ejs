@@ -6,38 +6,63 @@
   <body>
     <%- include('./partials/nav') %>
 
-    <div class="body-form">
-      <div class="form-cover">
-        <form class="loginForm">
-          <h2>Login</h2>
-          <label for="email">Email</label>
-          <input type="text" name="email" required />
-          <div class="email error"></div>
-          <label for="password">Password</label>
-          <input type="password" name="password" required />
-          <div class="password error"></div>
-          <p><a href="/forgot-password">Forgot password?</a></p>
-          <p>Not yet a user?<a href="/signup"> Signup</a></p>
-          <button class="form-btn">Login</button>
-        </form>
-      </div>
-    </div>
+    <main class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-logo"><img src="../images/leaf-1.png" alt="" /></div>
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Log in to view your cart and orders.</p>
 
+        <form class="auth-form loginForm" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <div class="email error field-error"></div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="pw-wrap">
+              <input class="input" id="password" type="password" name="password" required autocomplete="current-password" placeholder="Your password" />
+              <button class="pw-toggle" type="button">Show</button>
+            </div>
+            <div class="password error field-error"></div>
+          </div>
+
+          <div class="auth-row"><a href="/forgot-password">Forgot password?</a></div>
+
+          <button class="btn btn-primary btn-block form-btn" type="submit">Log in</button>
+        </form>
+
+        <p class="auth-alt">Not yet a user? <a href="/signup">Sign up</a></p>
+      </div>
+    </main>
+
+    <%- include('./partials/footer') %>
+
+    <script src="../js/part.js"></script>
     <script>
       const form = document.querySelector("form");
       const emailError = document.querySelector(".email.error");
       const passwordError = document.querySelector(".password.error");
+      const submitBtn = form.querySelector("button[type='submit']");
+
+      document.querySelector(".pw-toggle").addEventListener("click", (e) => {
+        const pw = form.password;
+        const show = pw.type === "password";
+        pw.type = show ? "text" : "password";
+        e.target.textContent = show ? "Hide" : "Show";
+      });
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-
-        // reset errors
         emailError.textContent = "";
         passwordError.textContent = "";
 
-        // get values
         const email = form.email.value;
         const password = form.password.value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Logging in…";
 
         try {
           const res = await fetch("/login", {
@@ -46,21 +71,21 @@
             headers: { "Content-Type": "application/json" },
           });
           const data = await res.json();
-          console.log(data);
           if (data.errors) {
-            emailError.textContent = data.errors.email;
-            passwordError.textContent = data.errors.password;
+            emailError.textContent = data.errors.email || "";
+            passwordError.textContent = data.errors.password || "";
           }
           if (data.user) {
             location.assign("/");
+            return;
           }
         } catch (err) {
           console.log(err);
+          passwordError.textContent = "Something went wrong. Please try again.";
         }
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Log in";
       });
     </script>
-
-    <%- include('./partials/footer') %>
   </body>
-  <script src="../js/part.js"></script>
 </html>

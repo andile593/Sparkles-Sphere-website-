@@ -1,64 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
     <%- include('./partials/headInfo') %>
-</head>
-<body>
-    <div class="content-cover">
-        <%- include('./partials/nav') %>
-        
-        <div class="services-content">
-            <div class="hero-services">
-                <div class="section">
-                    <h1 class="serv">
-                        Sparkles sphere cleaning services
-                    </h1>
-                    <p class="sub-text">
-                        How can we clean your space?
-                    </p>
-                    <span class="small-ani"></span>
-                </div>
-            </div>
-            <div class="info-cover">
-                <div>
-                    <div class="info-section">
-                        <h1 class="serv-title">Residential cleaning</h1>
-                        <span class="long-ani"></span>
-                        <p class="overview-text">
-                            Our company caters cleaning for all types of residential property, flats, townhouses, semi-detached houses, duet houses, holiday apartments, shops or office blocks. Our cleaning produre is curated in a certain way, as we can work efficiently and save time. We also provide carpet cleaning, sofa cleaning as part of our services.
-                        </p>
-                    </div>
-                </div>
-                <div>
-                    <div class="info-section">
-                        <h1 class="serv-title">Commercial</h1>
-                        <span class="long-ani"></span>
-                        <p class="overview-text">Commercial cleaning services is provisional to the corparate buildings. Corparate buildings which we work
-                            on are corparate offices, airports, hotels, shopping malls, hospitals, doctor's rooms, banks, educational institutions and warehouses. We pay atttention to detail as it is a vital tool when working with customers, this also enhances the outcome of the building after our services have been render to the building. 
-                        </p>
-                    </div>
-                </div>
-                <div>
-                    <div class="info-section">
-                        <h1 class="serv-title">Construction</h1>
-                        <span class="long-ani"></span>
-                        <p class="overview-text">Construction cleaning helps with the outcome of your building after it has been built. We clean the interior which will reduce the amount of work left after the whole construction. we do new building cleaning, real estate property cleaning, window cleaning, the removal of stickers and labels and washing of walls.</p>
-                    </div>
-                </div>
-                <div>
-                    <div class="info-section">
-                        <h1 class="serv-title">Rental property</h1>
-                        <span class="long-ani"></span>
-                        <p class="overview-text">We provide rental properties with an affordable price listing.</p>
-                    </div>
-                </div>
-                <button>Book now</button>
-            </div>
-        </div>
+  </head>
+  <body>
+    <%- include('./partials/nav') %>
 
-        <%- include('./partials/footer') %>
-    </div>
-    
-</body>
-<script src="../js/part.js"></script>
+    <header class="banner">
+      <div class="container">
+        <span class="eyebrow">Our services</span>
+        <h1>How can we clean your space?</h1>
+        <p>
+          From homes to hospitals, we tailor every clean to the space and the
+          people in it, efficiently and affordably.
+        </p>
+        <a class="btn btn-primary" href="/contact">Book now</a>
+      </div>
+    </header>
+
+    <section class="block">
+      <div class="container svc-list">
+
+        <article class="svc-card">
+          <div class="service-icon"><img src="../images/bed.png" alt="" /></div>
+          <h2>Residential cleaning</h2>
+          <p>
+            We clean every type of residential property. Our cleaning procedure
+            is carefully planned so we work efficiently and save you time.
+            Carpet and sofa cleaning are included in our services.
+          </p>
+          <div class="tags">
+            <span class="tag">Flats</span>
+            <span class="tag">Townhouses</span>
+            <span class="tag">Semi-detached</span>
+            <span class="tag">Duet houses</span>
+            <span class="tag">Holiday apartments</span>
+            <span class="tag">Carpets</span>
+            <span class="tag">Sofas</span>
+          </div>
+        </article>
+
+        <article class="svc-card">
+          <div class="service-icon"><img src="../images/handshake.png" alt="" /></div>
+          <h2>Commercial</h2>
+          <p>
+            Commercial cleaning for corporate buildings. We pay close attention
+            to detail, which makes all the difference to how your building looks
+            once we've finished.
+          </p>
+          <div class="tags">
+            <span class="tag">Offices</span>
+            <span class="tag">Airports</span>
+            <span class="tag">Hotels</span>
+            <span class="tag">Shopping malls</span>
+            <span class="tag">Hospitals</span>
+            <span class="tag">Doctors' rooms</span>
+            <span class="tag">Banks</span>
+            <span class="tag">Schools</span>
+            <span class="tag">Warehouses</span>
+          </div>
+        </article>
+
+        <article class="svc-card">
+          <div class="service-icon"><img src="../images/star.png" alt="" /></div>
+          <h2>Construction</h2>
+          <p>
+            A thorough interior clean after the build, which cuts down the work
+            left once construction is complete.
+          </p>
+          <div class="tags">
+            <span class="tag">New building cleaning</span>
+            <span class="tag">Real estate property</span>
+            <span class="tag">Window cleaning</span>
+            <span class="tag">Sticker &amp; label removal</span>
+            <span class="tag">Wall washing</span>
+          </div>
+        </article>
+
+        <article class="svc-card">
+          <div class="service-icon"><img src="../images/home.png" alt="" /></div>
+          <h2>Rental property</h2>
+          <p>Reliable cleaning for rental properties, at an affordable price.</p>
+          <div class="tags">
+            <span class="tag">Affordable pricing</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="block" style="padding-top:0;">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>Not sure what you need?</h2>
+          <p>Tell us about your space and we'll recommend the right clean.</p>
+          <a class="btn btn-primary" href="/contact">Get a quote</a>
+        </div>
+      </div>
+    </section>
+
+    <%- include('./partials/footer') %>
+    <script src="../js/part.js"></script>
+  </body>
 </html>
