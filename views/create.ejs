@@ -6,39 +6,105 @@
   <body>
     <%- include('./partials/nav') %>
 
-    <form action="/products/create" method="POST" class="product-form">
-      <h2 class="form-title">Post New Product</h2>
+    <main class="container admin-wrap">
+      <div class="section-head" style="max-width:960px;margin-inline:auto;">
+        <div>
+          <span class="eyebrow">Admin</span>
+          <h1 class="section-title">Post new product</h1>
+        </div>
+        <a class="btn btn-outline" href="/products">← Back to products</a>
+      </div>
 
-      <label for="title">Title</label>
-      <input type="text" name="title" class="form-input" required />
-      <div class="error title"></div>
+      <div class="admin-grid">
+        <form action="/products/create" method="POST" class="form-card" id="productForm">
+          <div class="form-grid">
 
-      <label for="image">Image (URL)</label>
-      <input type="text" name="image" class="form-input" required />
-      <div class="error image"></div>
+            <div class="field">
+              <label for="title">Title</label>
+              <input class="input" id="title" type="text" name="title" required placeholder="e.g. Microfibre cloth set" />
+              <div class="error title field-error"></div>
+            </div>
 
-      <label for="category">Category</label>
-      <select name="category" class="form-select" required>
-        <option value="Products">Products</option>
-        <option value="Best-selling">Best-selling</option>
-        <option value="Home">Home</option>
-        <option value="Car-essentials">Car Essentials</option>
-        <option value="Drinks">Drinks</option>
-      </select>
-      <div class="error category"></div>
+            <div class="field">
+              <label for="image">Image URL</label>
+              <input class="input" id="image" type="url" name="image" required placeholder="https://..." />
+              <span class="field-hint">Paste a direct link to the image. The preview updates as you type.</span>
+              <div class="error image field-error"></div>
+            </div>
 
-      <label for="description">Description</label>
-      <textarea name="description" class="form-textarea" rows="6"></textarea>
-      <div class="error description"></div>
+            <div class="form-grid two">
+              <div class="field">
+                <label for="category">Category</label>
+                <select class="input" id="category" name="category" required>
+                  <option value="Products">Products</option>
+                  <option value="Best-selling">Best-selling</option>
+                  <option value="Home">Home</option>
+                  <option value="Car-essentials">Car Essentials</option>
+                  <option value="Drinks">Drinks</option>
+                </select>
+                <div class="error category field-error"></div>
+              </div>
 
-      <label for="price">Price (R)</label>
-      <input type="text" name="price" class="form-input" required />
-      <div class="error price"></div>
+              <div class="field">
+                <label for="price">Price (R)</label>
+                <input class="input" id="price" type="text" inputmode="decimal" name="price" required placeholder="e.g. 199" />
+                <div class="error price field-error"></div>
+              </div>
+            </div>
 
-      <button class="form-button">Post</button>
-    </form>
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea class="input" id="description" name="description" rows="6" required
+                placeholder="What is it, what's it made of, why will customers like it?"></textarea>
+              <div class="error description field-error"></div>
+            </div>
+
+            <button class="btn btn-primary btn-block form-button" type="submit">Post product</button>
+          </div>
+        </form>
+
+        <aside class="preview-card" aria-label="Product preview">
+          <h3>Live preview</h3>
+          <article class="card" style="pointer-events:none;">
+            <div class="card-media preview-box" id="pvMedia">Image preview</div>
+            <div class="card-body">
+              <h3 class="card-title" id="pvTitle">Product title</h3>
+              <p class="card-desc" id="pvDesc">Your description will appear here.</p>
+              <p class="card-price" id="pvPrice">R0</p>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
 
     <%- include('./partials/footer') %>
+
+    <script src="../js/part.js"></script>
+    <script>
+      const f = document.getElementById("productForm");
+      const pvMedia = document.getElementById("pvMedia");
+      const pvTitle = document.getElementById("pvTitle");
+      const pvDesc = document.getElementById("pvDesc");
+      const pvPrice = document.getElementById("pvPrice");
+
+      f.title.addEventListener("input", () => {
+        pvTitle.textContent = f.title.value || "Product title";
+      });
+      f.description.addEventListener("input", () => {
+        pvDesc.textContent = f.description.value || "Your description will appear here.";
+      });
+      f.price.addEventListener("input", () => {
+        pvPrice.textContent = "R" + (f.price.value || "0");
+      });
+      f.image.addEventListener("input", () => {
+        const url = f.image.value.trim();
+        if (!url) { pvMedia.textContent = "Image preview"; return; }
+        const img = new Image();
+        img.onload = () => { pvMedia.innerHTML = ""; pvMedia.appendChild(img); };
+        img.onerror = () => { pvMedia.textContent = "Couldn't load that image"; };
+        img.alt = "Preview";
+        img.src = url;
+      });
+    </script>
   </body>
-  <script src="../js/part.js"></script>
 </html>

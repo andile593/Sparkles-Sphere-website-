@@ -4,65 +4,79 @@
     <%- include('./partials/headInfo') %>
   </head>
   <body>
-    <div class="content-cover">
-      <%- include('./partials/nav') %>
+    <%- include('./partials/nav') %>
 
-      <div class="about-section">
-        <div class="abt-hero">
-          <h2>About Sparkles Sphere</h2>
-          <p>
-            As Sparkles Sphere we have customized our
-            services to meet your unique needs, residential, construction and
-            commercial. We provide a clean and fresh apprearance that is
-            inviting. Your building is cleaned by skilled and experianced
-            personnel who pay attention to detail. We clean all sizes of
-            business, small, medium, large, private owned and government. You
-            can hire us with confidence that we will be able to meet all your
-            commercial building and office cleaning services professionally,
-            affordable and efficiently.
-          </p>
-        </div>
+    <header class="banner">
+      <div class="container">
+        <span class="eyebrow">About us</span>
+        <h1>About Sparkles Sphere</h1>
+        <p>A clean, fresh space that welcomes people in, done properly every time.</p>
+      </div>
+    </header>
 
-        <div class="abt-info">
-          <h2>Vision</h2>
-          <p>
-            We believe in providing complete and up to date cleaning services.
-            We value the customers desire to have an eco friendly surrounding in
-            their homes and offices both indoor and outdoor. Our staff play a
-            key role to our success as they give optimum performance in their
-            job and interaction with the customers.
-          </p>
-        </div>
-        <div class="abt-info">
-          <h2>Values</h2>
-          <h3>People</h3>
-          <p>
-            We recuit, develop and reward the best personnel so that you recieve
-            high standard of service.
-          </p>
+    <section class="block">
+      <div class="container about-intro">
+        <p>
+          At Sparkles Sphere we customise our services to meet your unique
+          needs, whether residential, construction or commercial. We provide a
+          clean and fresh appearance that is inviting, and your building is
+          cleaned by skilled and experienced personnel who pay attention to
+          detail. We clean businesses of all sizes, small, medium and large,
+          privately owned and government. Hire us with confidence that we will
+          meet all your commercial building and office cleaning needs
+          professionally, affordably and efficiently.
+        </p>
+      </div>
+    </section>
 
-          <h3>Teamwork</h3>
+    <section class="block" style="padding-top:0;">
+      <div class="container">
+        <div class="vision-card">
+          <h2>Our vision</h2>
           <p>
-            People working synergistically to produce great results faster and
-            we encourage teamwork at all times.
-          </p>
-
-          <h3>Strength</h3>
-          <p>
-            We deliver on our promise and continuously search for new and better
-            ways to provide the best solutions for our customers.
-          </p>
-
-          <h3>Service</h3>
-          <p>
-            We have a solid partnership with our customers and all stakeholders
-            based on the integrity and competency of our people.
+            We believe in providing complete, up-to-date cleaning services. We
+            value our customers' desire for an eco-friendly environment in their
+            homes and offices, both indoors and outdoors. Our staff play a key
+            role in our success, giving their best in their work and in every
+            interaction with customers.
           </p>
         </div>
       </div>
+    </section>
 
-      <%- include('./partials/footer') %>
-    </div>
+    <section class="block" style="padding-top:0;">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow">Our values</span>
+          <h2 class="section-title">What we stand for</h2>
+        </div>
+
+        <div class="values-grid">
+          <article class="value-card">
+            <div class="why-num">1</div>
+            <h3>People</h3>
+            <p>We recruit, develop and reward the best personnel so that you receive a high standard of service.</p>
+          </article>
+          <article class="value-card">
+            <div class="why-num">2</div>
+            <h3>Teamwork</h3>
+            <p>People working together produce great results faster, so we encourage teamwork at all times.</p>
+          </article>
+          <article class="value-card">
+            <div class="why-num">3</div>
+            <h3>Strength</h3>
+            <p>We deliver on our promise and keep searching for new and better ways to serve our customers.</p>
+          </article>
+          <article class="value-card">
+            <div class="why-num">4</div>
+            <h3>Service</h3>
+            <p>We build solid partnerships with customers and stakeholders, based on the integrity and competence of our people.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <%- include('./partials/footer') %>
+    <script src="../js/part.js"></script>
   </body>
-  <script src="../js/part.js"></script>
 </html>

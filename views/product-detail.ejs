@@ -1,85 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-  <%- include('./partials/headInfo') %>
-</head>
-
-<body>
-  <div class="product-cover">
+  <head>
+    <%- include('./partials/headInfo') %>
+  </head>
+  <body>
     <%- include('./partials/nav') %>
 
-      <nav class="breadcrumb">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb">
         <a href="/">Home</a> &raquo; <a href="/products">Products</a> &raquo;
-        <span>
-          <%= product.title %>
-        </span>
+        <span><%= product.title %></span>
       </nav>
 
-      <div class="product-wrap">
-        <div class="product-content">
-          <a class="prId" href="<%= product._id %>">
-            <img class="product-image" src="<%= product.image %>" alt="<%= product.title %>" />
-          </a>
-          <div class="product-info">
-            <h2 class="product-name">
-              <%= product.title %>
-            </h2>
-            <p class="product-detail-description" onclick="this.classList.toggle('expanded')">
-              <%= product.description %>
-            </p>
-            <p class="stock-status">In stock</p>
-            <div class="rating">⭐⭐⭐⭐☆ (120 reviews)</div>
+      <div class="pdp">
+        <div class="pdp-media">
+          <img src="<%= product.image %>" alt="<%= product.title %>" />
+        </div>
 
-            <p class="amount">R<%= product.price %>
-            </p>
-            <p class="impt">Delivered 3-5 working days</p>
+        <div class="pdp-info">
+          <h1 class="pdp-title"><%= product.title %></h1>
 
-            <div class="add-to-cart">
-              <button onclick="addToCart('<%= product._id %>', this)">Add to Cart</button>
-            </div>
-
+          <div class="pdp-meta">
+            <span class="pill-stock">In stock</span>
+            <span class="pdp-rating">
+              <span class="stars">★★★★☆</span>(120 reviews)
+            </span>
           </div>
+
+          <p class="pdp-price">R<%= product.price %></p>
+
+          <p class="pdp-desc" id="pdpDesc"><%= product.description %></p>
+          <button class="pdp-toggle" id="pdpToggle" type="button">Read more</button>
+
+          <div class="desktop-cta">
+            <button class="btn btn-primary btn-cart" onclick="addToCart('<%= product._id %>', this)">
+              Add to Cart
+            </button>
+          </div>
+
+          <ul class="perks">
+            <li><span class="ic">🚚</span> Delivered in 3–5 working days</li>
+            <li><span class="ic">🔒</span> Secure checkout with PayFast</li>
+            <li><span class="ic">✓</span> Quality checked before dispatch</li>
+          </ul>
         </div>
       </div>
-  </div>
+    </div>
 
-  <%- include('./partials/footer') %>
-    <div id="toast" class="toast hidden">Product added to cart!</div>
-</body>
-<script src="../js/part.js"></script>
-<script>
-  window.addToCart = async function(productId, button) {
-    try {
-      const res = await fetch(`/cart/add-to-cart/${productId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+    <!-- Mobile sticky buy bar -->
+    <div class="buy-bar">
+      <span class="bar-price">R<%= product.price %></span>
+      <button class="btn btn-primary" onclick="addToCart('<%= product._id %>', this)">Add to Cart</button>
+    </div>
+
+    <%- include('./partials/footer') %>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite">Product added to cart!</div>
+
+    <script src="../js/part.js"></script>
+    <script>
+      // Read more / less
+      const desc = document.getElementById("pdpDesc");
+      const toggle = document.getElementById("pdpToggle");
+      if (desc.scrollHeight <= desc.clientHeight + 2) toggle.style.display = "none";
+      toggle.addEventListener("click", () => {
+        const open = desc.classList.toggle("expanded");
+        toggle.textContent = open ? "Show less" : "Read more";
       });
 
-      if (res.ok) {
+      window.addToCart = async function (productId, button) {
+        const original = button.innerText;
         button.disabled = true;
-        button.innerText = "Added to cart";
-        button.style.backgroundColor = "#ccc";
-        button.style.cursor = "not-allowed";
+        button.innerText = "Adding…";
+        try {
+          const res = await fetch(`/cart/add-to-cart/${productId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+          if (res.ok) {
+            // update every add-to-cart button (desktop + mobile bar)
+            document.querySelectorAll("[onclick^='addToCart']").forEach((b) => {
+              b.disabled = true;
+              b.innerText = "Added to cart";
+              b.classList.add("is-added");
+            });
+            showToast("Product added to cart!");
+          } else {
+            button.disabled = false;
+            button.innerText = original;
+            showToast("Failed to add product to cart!");
+          }
+        } catch (err) {
+          console.error("Error adding to cart:", err);
+          button.disabled = false;
+          button.innerText = original;
+          showToast("Something went wrong. Try again.");
+        }
+      };
 
-        showToast("Product added to cart!");
-      } else {
-        showToast("Failed to add product to cart!");
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.remove("hidden");
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+          toast.classList.add("hidden");
+        }, 3000);
       }
-    } catch (err) {
-      console.error("Error adding to cart:", err);
-    }
-  };
-
-  function showToast(message) {
-    const toast = document.getElementById("toast");
-    toast.textContent = message;
-    toast.classList.remove("hidden");
-    toast.classList.add("show");
-
-    setTimeout(() => {
-      toast.classList.remove("show");
-      toast.classList.add("hidden");
-    }, 3000);
-  }
-</script>
+    </script>
+  </body>
+</html>

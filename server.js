@@ -1,14 +1,15 @@
 // server.js
+const dotenv = require('dotenv');
+dotenv.config();
+
 const express = require('express');
 const mongoose = require('mongoose');
 const morgan = require('morgan');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const dotenv = require('dotenv');
 const config = require('./config');
 const app = require('./app'); 
 
-dotenv.config();
 
 const PORT = process.env.PORT || 3000;
 

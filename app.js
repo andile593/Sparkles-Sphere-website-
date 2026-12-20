@@ -31,6 +31,7 @@ app.use(
 
 
 app.use(cors({ origin: process.env.REMOTE_CLIENT_APP, credentials: true }));
+app.use((req, res, next) => { res.locals.currentPath = req.path; next(); });
 app.use(express.static("public"));
 app.use(morgan("dev"));
 app.use(express.urlencoded({ extended: true }));
