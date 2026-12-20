@@ -1,4 +1,5 @@
 const nodemailer = require("nodemailer");
+const { escape } = require("validator");
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -17,4 +18,20 @@ const sendResetEmail = (to, token) =>
       <p>This link expires in 1 hour.</p>`,
   });
 
-module.exports = { sendResetEmail };
+
+const oneLine = (s) => String(s).replace(/[\r\n]+/g, " ");
+
+const sendContactEmail = ({ name, email, subject, message }) =>
+  transporter.sendMail({
+    from: `"Sparkles Sphere website" <${process.env.EMAIL_USER}>`,
+    to: process.env.CONTACT_TO || process.env.EMAIL_USER,
+    replyTo: email,
+    subject: `[Website] ${oneLine(subject || "New enquiry")} (${oneLine(name)})`,
+    html: `
+      <p><strong>Name:</strong> ${escape(name)}</p>
+      <p><strong>Email:</strong> ${escape(email)}</p>
+      <p><strong>Subject:</strong> ${escape(oneLine(subject || "-"))}</p>
+      <p><strong>Message:</strong><br>${escape(message).replace(/\n/g, "<br>")}</p>`,
+  });
+
+module.exports = { sendResetEmail, sendContactEmail }

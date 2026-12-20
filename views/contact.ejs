@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <%- include('./partials/headInfo') %>
-  </head>
-  <body>
-    <%- include('./partials/nav') %>
+
+<head>
+  <%- include('./partials/headInfo') %>
+</head>
+
+<body>
+  <%- include('./partials/nav') %>
 
     <header class="banner">
       <div class="container">
@@ -20,32 +22,43 @@
         <form action="/contact" method="POST" class="form-card">
           <h2>Send us a message</h2>
 
-          <% if (typeof success !== 'undefined' && success) { %>
-            <p class="alert-success" style="margin-bottom:1rem;"><%= success %></p>
-          <% } %>
+          <% if (typeof success !=='undefined' && success) { %>
+            <p class="alert-success" style="margin-bottom:1rem;">
+              <%= success %>
+            </p>
+            <% } %>
 
-          <div class="form-grid two">
-            <div class="field">
-              <label for="name">Name</label>
-              <input class="input" type="text" id="name" name="name" required placeholder="Your name" autocomplete="name" />
-            </div>
-            <div class="field">
-              <label for="email">Email</label>
-              <input class="input" type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="email" />
-            </div>
-            <div class="field full">
-              <label for="subject">Subject</label>
-              <input class="input" type="text" id="subject" name="subject" placeholder="e.g. Office cleaning quote" />
-            </div>
-            <div class="field full">
-              <label for="message">Message</label>
-              <textarea class="input" id="message" name="message" rows="5" required
-                placeholder="Tell us about your property and what you need..."></textarea>
-            </div>
-            <div class="full">
-              <button class="btn btn-primary btn-block" type="submit">Send message</button>
-            </div>
-          </div>
+              <% if (typeof error !=='undefined' && error) { %>
+                <p class="alert-error" style="margin-bottom:1rem;">
+                  <%= error %>
+                </p>
+                <% } %>
+
+                  <div class="form-grid two">
+                    <div class="field">
+                      <label for="name">Name</label>
+                      <input class="input" type="text" id="name" name="name" required placeholder="Your name"
+                        autocomplete="name" />
+                    </div>
+                    <div class="field">
+                      <label for="email">Email</label>
+                      <input class="input" type="email" id="email" name="email" required placeholder="you@example.com"
+                        autocomplete="email" />
+                    </div>
+                    <div class="field full">
+                      <label for="subject">Subject</label>
+                      <input class="input" type="text" id="subject" name="subject"
+                        placeholder="e.g. Office cleaning quote" />
+                    </div>
+                    <div class="field full">
+                      <label for="message">Message</label>
+                      <textarea class="input" id="message" name="message" rows="5" required
+                        placeholder="Tell us about your property and what you need..."></textarea>
+                    </div>
+                    <div class="full">
+                      <button class="btn btn-primary btn-block" type="submit">Send message</button>
+                    </div>
+                  </div>
         </form>
 
         <aside class="info-panel">
@@ -62,6 +75,7 @@
     </section>
 
     <%- include('./partials/footer') %>
-    <script src="../js/part.js"></script>
-  </body>
+      <script src="../js/part.js"></script>
+</body>
+
 </html>

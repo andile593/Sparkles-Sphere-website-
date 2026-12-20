@@ -1,4 +1,3 @@
-// orderModel.js
 const mongoose = require("mongoose");
 
 const orderSchema = new mongoose.Schema({
@@ -27,36 +26,22 @@ const orderSchema = new mongoose.Schema({
         type: Number,
         required: true,
       },
+    ],
+    shippingAddress: {
+      name: String,
+      address: String,
+      city: String,
+      area: String,
+      province: String,
+      zip: String,
+      country: String,
+      phone: String,
+      email: String,
     },
-  ],
-  shippingAddress: {
-    name: {
-      type: String,
-    },
-    address: {
-      type: String,
-    },
-    city: {
-      type: String,
-    },
-    area: {
-      type: String,
-    },
-    province: {
-      type: String,
-    },
-    zip: {
-      type: String,
-    },
-    country: {
-      type: String,
-    },
-    phone: {
-      type: String,
-    },
-    email: {
-      type: String,
-    },
+    totalCheckoutAmount: { type: Number, required: true, min: 0 },
+    paymentStatus: { type: String, enum: ["Pending", "Paid", "Failed"], default: "Pending" },
+    status: { type: String, enum: ORDER_STATUSES, default: "Processing", index: true },
+    deliveredAt: Date,
   },
   totalCheckoutAmount: {
     type: Number,
@@ -75,4 +60,5 @@ const orderSchema = new mongoose.Schema({
   paidAt: Date,
 });
 
-module.exports = mongoose.model("Order", orderSchema);
+module.exports = Order;
+module.exports.ORDER_STATUSES = ORDER_STATUSES;
