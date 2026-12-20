@@ -1,64 +1,142 @@
-# Sparkles Sphere - Cleaning Services E-Commerce Project
-![SparklesSphere image](https://github.com/andile593/Sparkles-Sphere-website-/assets/71168590/2ad2966a-7734-4823-a7fc-3b024d5bc825)
+# Sparkles Sphere
 
-Sparkles Sphere is an E-Commerce platform that specializes in providing top-notch cleaning services. This web application is built using Node.js, Express.js, and MongoDB, offering a seamless and secure platform for users to access a variety of cleaning services and products.
+![Sparkles Sphere](https://github.com/andile593/Sparkles-Sphere-website-/assets/71168590/2ad2966a-7734-4823-a7fc-3b024d5bc825)
 
-## Features
+**A cleaning-services website with a built-in online store: customers can browse services, request quotes, and shop home and car essentials.**
 
-- **User Authentication:** Secure user accounts with authentication to ensure data privacy and user-specific experiences.
-  
-- **Product Catalog:** Browse through a comprehensive catalog of cleaning services and products, each accompanied by detailed descriptions and pricing.
+---
 
-- **Shopping Cart:** Add desired services or products to the shopping cart for a convenient checkout process.
+## Problem
 
-- **Order Management:** Track and manage your orders, view order history, and receive real-time updates on the status of your cleaning services.
+Small cleaning businesses often have two disconnected pieces: a brochure site that explains the services, and no easy way to sell products or take enquiries online.
 
-- **User Reviews and Ratings:** Share your experiences by leaving reviews and ratings for the services you've utilized, contributing to a transparent and trustworthy community.
+- **Customers can't easily see** what's offered or get a quote
+- **Product sales happen offline** or through chat apps
+- **Owners have no simple admin tool** to manage listings
 
-## Technologies Used
+---
 
-- **Node.js:** The backend is powered by Node.js, providing a scalable and efficient server-side environment.
+## What It Does
 
-- **Express.js:** Utilizing the Express.js framework to build a robust and modular backend application.
+Sparkles Sphere combines a services site and an e-commerce store in one Express app:
 
-- **MongoDB:** A NoSQL database to store and manage product data, user information, and order details.
+- **Services pages** for residential, commercial, construction and rental cleaning
+- **Contact and quote form** for new enquiries
+- **Online store** with a product catalog, product pages and a shopping cart
+- **User accounts** with signup, login and password reset
+- **Admin tools** to add and delete products
 
-- **Mongoose:** An ODM (Object-Document Mapper) for MongoDB, simplifying interactions with the database.
+---
 
-- **HTML, CSS, and JavaScript:** Creating a responsive and user-friendly front end for an enhanced user experience.
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js |
+| Server | Express.js |
+| Templating | EJS (server-rendered views and partials) |
+| Database | MongoDB with Mongoose |
+| Frontend | HTML, CSS (custom design system), vanilla JavaScript |
+| Payments | PayFast (in progress) |
+
+---
+
+## Architecture
+
+```
+  Browser
+     |
+     v
++---------------------------+
+|  Express.js               |
+|  routes -> controllers    |
+|  auth + admin middleware  |
++------+-------------+------+
+       |             |
+       v             v
++-------------+  +----------------+
+| EJS views   |  | Mongoose models|
+| + partials  |  | User, Product, |
+| (nav,footer,|  | Cart, Order    |
+|  productCard)  +-------+--------+
++-------------+          |
+                         v
+                 +---------------+        +-----------------+
+                 |   MongoDB     |        | PayFast         |
+                 +---------------+        | (checkout, WIP) |
+                                          +-----------------+
+```
+
+---
+
+## Key Features
+
+- **Responsive design:** mobile-first layout with a slide-out menu, sticky header and sticky "Add to Cart" bar on phones
+- **Product catalog:** category sections (Products, Best Selling, Home, Car Essentials) with a reusable card partial
+- **Shopping cart:** add items, change quantities, remove items, live totals
+- **Authentication:** signup, login, forgot-password and token-based reset-password flows with inline error messages
+- **Admin mode:** admins can add products (with a live preview) and delete them
+- **Contact form:** customers can request a quote
+- **Accessibility basics:** focus rings, labelled form fields, reduced-motion support
+
+---
 
 ## Getting Started
 
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/your-username/sparkles-sphere.git
-   cd sparkles-sphere
-   ```
+**1. Clone the repository**
 
-2. **Install Dependencies:**
-   ```bash
-   npm install
-   ```
+```bash
+git clone https://github.com/andile593/Sparkles-Sphere-website-.git
+cd Sparkles-Sphere-website-
+```
 
-3. **Set Up Environment Variables:**
-   Create a `.env` file in the root directory with the following variables:
-   ```
-   PORT=3000
-   MONGODB_URI=your-mongodb-uri
-   SESSION_SECRET=your-session-secret
-   ```
+**2. Install dependencies**
 
-4. **Run the Application:**
-   ```bash
-   npm start
-   ```
+```bash
+npm install
+```
 
-5. **Visit http://localhost:3000 in your browser.**
+**3. Set up environment variables**
+
+Create a `.env` file in the project root:
+
+```
+PORT=3000
+MONGODB_URI=your-mongodb-uri
+SESSION_SECRET=your-session-secret
+```
+
+**4. Run the app**
+
+```bash
+npm start
+```
+
+**5. Open** [http://localhost:3000](http://localhost:3000)
+
+**6. Make yourself an admin (optional)**
+
+Admin tools show for users whose `role` is `admin`. Sign up, then set that field on your user in MongoDB.
+
+---
+
+## Roadmap
+
+- [ ] **Checkout:** connect the cart to PayFast
+- [ ] **Order history:** orders page restyle and status tracking
+- [ ] **Reviews and ratings:** real customer reviews (the product page rating is a placeholder)
+- [ ] **Mobile menu polish:** backdrop and Esc-to-close
+- [ ] **Quote requests:** save enquiries in the database and email notifications
+- [ ] **Tests and CI**
+
+---
 
 ## Contributing
 
-Contributions are welcome! If you have ideas for new features, enhancements, or bug fixes, please open an issue or submit a pull request.
+Contributions are welcome. Open an issue or submit a pull request.
+
+---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE), allowing for free and open use, modification, and distribution.
+Released under the [MIT License](LICENSE).
