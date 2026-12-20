@@ -1,6 +1,7 @@
 # Sparkles Sphere
 
-![Sparkles Sphere](https://github.com/andile593/Sparkles-Sphere-website-/assets/71168590/2ad2966a-7734-4823-a7fc-3b024d5bc825)
+<img width="1897" height="876" alt="Screenshot 2026-12-20 201221" src="https://github.com/user-attachments/assets/45f9bfdc-af57-4fb6-91e7-453fd0946815" />
+
 
 **A cleaning-services website with a built-in online store: customers can browse services, request quotes, and shop home and car essentials.**
 
