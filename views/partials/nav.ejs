@@ -1,5 +1,8 @@
 <%
   const path = typeof currentPath !== 'undefined' ? currentPath : '';
+  const me = (typeof user !== 'undefined' && user) ? user : null;
+  const isAdmin = !!(me && me.role === 'admin');
+  const initial = me ? String(me.email || '?').charAt(0).toUpperCase() : '';
   const links = [
     { href: '/',         label: 'Home' },
     { href: '/services', label: 'Services' },
@@ -30,18 +33,42 @@
       <% }) %>
 
       <div class="exit">
-        <a class="btn btn-outline login-btn" href="/login">Login</a>
-        <a class="btn btn-primary signup-btn" href="/signup">Sign up</a>
+        <% if (me) { %>
+          <p class="drawer-user"><%= me.email %></p>
+          <% if (isAdmin) { %>
+            <a class="btn btn-outline" href="/products/create">Add product</a>
+          <% } %>
+          <a class="btn btn-primary" href="/logout">Log out</a>
+        <% } else { %>
+          <a class="btn btn-outline login-btn" href="/login">Login</a>
+          <a class="btn btn-primary signup-btn" href="/signup">Sign up</a>
+        <% } %>
       </div>
     </div>
   </nav>
 
   <div class="header-actions">
-    <div class="user-login">
-      <a href="/login" aria-label="Log in">
-        <img src="../images/login.png" alt="" />
-      </a>
-    </div>
+    <% if (me) { %>
+      <details class="user-menu">
+        <summary aria-label="Account menu"><span class="avatar"><%= initial %></span></summary>
+        <div class="user-dropdown">
+          <div class="user-email"><%= me.email %></div>
+          <% if (isAdmin) { %>
+            <span class="role-pill">Admin</span>
+            <a href="/products/create">Add product</a>
+            <%# Uncomment once the dashboard page exists: <a href="/admin/adminDashboard">Orders</a> %>
+          <% } %>
+          <a href="/logout">Log out</a>
+        </div>
+      </details>
+    <% } else { %>
+      <div class="user-login">
+        <a href="/login" aria-label="Log in">
+          <img src="../images/login.png" alt="" />
+        </a>
+      </div>
+    <% } %>
+
     <div class="shopping-wrap">
       <a href="/cart" aria-label="Shopping bag">
         <img src="../images/shopping_bag_FILL0_wght400_GRAD0_opsz48.png" alt="" />
@@ -49,3 +76,16 @@
     </div>
   </div>
 </header>
+
+<script>
+  // close the account menu on outside click or Esc
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll(".user-menu[open]").forEach((d) => {
+      if (!d.contains(e.target)) d.removeAttribute("open");
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape")
+      document.querySelectorAll(".user-menu[open]").forEach((d) => d.removeAttribute("open"));
+  });
+</script>
