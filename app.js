@@ -3,7 +3,7 @@ const express = require("express");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
-const MongoStore = require("connect-mongo");
+const connectMongo = require("connect-mongo");
 const config = require("./config");
 
 const productRoutes = require("./routes/productRoutes");
@@ -16,6 +16,7 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 const isProd = process.env.NODE_ENV === "production";
+const MongoStore = connectMongo.MongoStore || connectMongo.default || connectMongo;
 
 app.set("trust proxy", 1); 
 app.set("view engine", "ejs");
