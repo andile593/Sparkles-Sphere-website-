@@ -11,17 +11,12 @@ const cartSchema = new mongoose.Schema({
     ref: "Product",
     required: true
   },
-  title: String,
-  price: Number,
-  image: String,
   quantity: {
     type: Number,
     default: 1,
   },
-  totalPrice: {
-    type: Number,
-    default: 0,
-  },
 });
+
+cartSchema.index({ user: 1, productId: 1 }, { unique: true });
 
 module.exports = mongoose.model("Cart", cartSchema);

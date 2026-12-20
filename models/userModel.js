@@ -55,7 +55,8 @@ const userSchema = new mongoose.Schema({
 
 
 // fire a function before doc saved to db
-userSchema.pre('save', async function(next) {
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();   // <- the missing line
   const salt = await bcrypt.genSalt();
   this.password = await bcrypt.hash(this.password, salt);
   next();
@@ -74,6 +75,6 @@ userSchema.statics.login = async function(email, password) {
   throw Error('incorrect email');
 };
 
-const User = mongoose.model('user', userSchema);
+const User = mongoose.model('User', userSchema);
 
 module.exports = User;

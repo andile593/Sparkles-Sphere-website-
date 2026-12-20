@@ -1,61 +1,61 @@
-// app.js
+const path = require("path");
 const express = require("express");
 const morgan = require("morgan");
-const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
-const bodyParser = require("body-parser");
+const connectMongo = require("connect-mongo");
 const config = require("./config");
 
 const productRoutes = require("./routes/productRoutes");
 const pagesRoutes = require("./routes/pagesRoutes");
 const authRoutes = require("./routes/authRoutes");
 const cartRoutes = require("./routes/cartRoutes");
-const adminRoutes = require("./routes/adminRoutes")
-const { checkUser } = require("./middleware/authMiddleware");
+const adminRoutes = require("./routes/adminRoutes");
+const { checkUser } = require("./middleware/auth");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
+const isProd = process.env.NODE_ENV === "production";
+const MongoStore = connectMongo.MongoStore || connectMongo.default || connectMongo;
 
+app.set("trust proxy", 1); 
 app.set("view engine", "ejs");
-app.set("views", "views");
+app.set("views", path.join(__dirname, "views"));
 
+app.use(express.static(path.join(__dirname, "public"))); 
+app.use(morgan(isProd ? "combined" : "dev"));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "1mb" }));
+app.use(cookieParser());
 
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
-    cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 } // 1 week
+    saveUninitialized: false, 
+    store: MongoStore.create({ mongoUrl: config.databaseURL }),
+    cookie: {
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isProd,
+    },
   })
 );
 
-
-app.use(cors({ origin: process.env.REMOTE_CLIENT_APP, credentials: true }));
-app.use((req, res, next) => { res.locals.currentPath = req.path; next(); });
-app.use(express.static("public"));
-app.use(morgan("dev"));
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-
-app.use(
-  bodyParser.urlencoded({
-    limit: "5mb",
-    parameterLimit: 100000,
-    extended: false,
-  })
-);
-
-app.use(
-  bodyParser.json({
-    limit: "5mb",
-  })
-);
-app.use(cookieParser());
+app.use((req, res, next) => {
+  res.locals.currentPath = req.path;
+  next();
+});
 app.use(checkUser);
+
 app.use("/", pagesRoutes);
 app.use("/", productRoutes);
 app.use("/", cartRoutes);
 app.use("/", authRoutes);
 app.use("/", adminRoutes);
+
+app.use((req, res) => res.status(404).send("Page not found"));
+app.use(errorHandler); 
 
 module.exports = app;

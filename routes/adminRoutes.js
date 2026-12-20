@@ -1,20 +1,14 @@
 const express = require("express");
 const {
   adminDashboard,
-  markOrderAsDelivered
+  markOrderAsDelivered,
 } = require("../controllers/productController");
-const {
-  requireAuth,
-  checkUser,
-  checkRole,
-} = require("../middleware/authMiddleware");
+const { requireAuth, checkRole } = require("../middleware/auth");
+
 const router = express.Router();
+const adminOnly = [requireAuth, checkRole("admin")];
 
-router.get("/admin/adminDashboard", adminDashboard);
-router.post('/admin/markDelivered/:orderId', markOrderAsDelivered);
-
-
-
-
+router.get("/admin/adminDashboard", adminOnly, adminDashboard);
+router.post("/admin/markDelivered/:orderId", adminOnly, markOrderAsDelivered);
 
 module.exports = router;
