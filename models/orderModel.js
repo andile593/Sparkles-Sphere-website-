@@ -27,6 +27,8 @@ const orderSchema = new mongoose.Schema(
     },
     totalCheckoutAmount: { type: Number, required: true, min: 0 },
     paymentStatus: { type: String, enum: ["Pending", "Paid", "Failed"], default: "Pending" },
+    paymentRef: String, // PayFast's pf_payment_id
+    paidAt: Date,
     status: { type: String, enum: ORDER_STATUSES, default: "Processing", index: true },
     deliveredAt: Date,
   },

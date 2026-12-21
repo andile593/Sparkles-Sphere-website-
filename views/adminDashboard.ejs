@@ -24,16 +24,16 @@
 
       <nav class="chip-nav" aria-label="Filter orders" style="padding-top:0;">
         <a class="chip <%= !activeStatus ? 'is-active' : '' %>" href="/admin/adminDashboard">All (<%= counts.all %>)</a>
-        <% ['Processing', 'Delivered', 'Cancelled'].forEach(s => { %>
+        <% ['Processing', 'Delivered', 'Cancelled'].forEach(function (s) { %>
           <a class="chip <%= activeStatus === s ? 'is-active' : '' %>" href="/admin/adminDashboard?status=<%= s %>"><%= s %> (<%= counts[s] %>)</a>
-        <% }) %>
+        <% }); %>
       </nav>
 
       <% if (!orders.length) { %>
         <div class="empty-state" style="margin-top:1.2rem;">No orders here yet.</div>
       <% } else { %>
         <div class="order-list">
-          <% orders.forEach(o => {
+          <% orders.forEach(function (o) {
                const a = o.shippingAddress || {};
                const where = [a.name, a.address, a.city, a.area, a.province, a.zip].filter(Boolean).join(', ');
                const placed = new Date(o.createdAt).toLocaleString('en-ZA', { dateStyle: 'medium', timeStyle: 'short' });
@@ -42,7 +42,7 @@
               <div class="order-top">
                 <div>
                   <h3 class="order-title">Order #<%= String(o._id).slice(-6).toUpperCase() %></h3>
-                  <p class="order-meta"><%= placed %> · <%= o.user ? o.user.email : 'Deleted user' %></p>
+                  <p class="order-meta"><%= placed %> &middot; <%= o.user ? o.user.email : 'Deleted user' %></p>
                 </div>
                 <div class="order-pills">
                   <span class="status-pill s-<%= o.status.toLowerCase() %>"><%= o.status %></span>
@@ -51,14 +51,14 @@
               </div>
 
               <ul class="order-items">
-                <% o.cart.forEach(i => { %>
+                <% o.cart.forEach(function (i) { %>
                   <li>
                     <img src="<%= i.image %>" alt="" loading="lazy" />
                     <span class="oi-title"><%= i.title %></span>
-                    <span class="oi-qty">× <%= i.quantity %></span>
+                    <span class="oi-qty">&times; <%= i.quantity %></span>
                     <span class="oi-price">R<%= Number(i.price * i.quantity).toFixed(2) %></span>
                   </li>
-                <% }) %>
+                <% }); %>
               </ul>
 
               <div class="order-bottom">
@@ -69,13 +69,15 @@
                 <div class="order-actions">
                   <p class="order-total">R<%= Number(o.totalCheckoutAmount).toFixed(2) %></p>
                   <% if (o.status === 'Processing') { %>
-                    <button class="btn btn-primary btn-sm" data-order-id="<%= o._id %>" data-order-status="Delivered">Mark delivered</button>
+                    <% if (o.paymentStatus === 'Paid') { %>
+                      <button class="btn btn-primary btn-sm" data-order-id="<%= o._id %>" data-order-status="Delivered">Mark delivered</button>
+                    <% } %>
                     <button class="btn btn-outline btn-sm" data-order-id="<%= o._id %>" data-order-status="Cancelled">Cancel</button>
                   <% } %>
                 </div>
               </div>
             </article>
-          <% }) %>
+          <% }); %>
         </div>
       <% } %>
     </main>
