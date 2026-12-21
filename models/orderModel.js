@@ -1,30 +1,17 @@
 const mongoose = require("mongoose");
 
-const orderSchema = new mongoose.Schema({
-  user: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-    },
-  ],
-  cart: [
-    {
-      productId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Product",
-        required: true,
-      },
-      image: {
-        type: String,
-        required: true
-      },
-      title: {
-        type: String,
-        required: true,
-      },
-      quantity: {
-        type: Number,
-        required: true,
+const ORDER_STATUSES = ["Processing", "Delivered", "Cancelled"];
+
+const orderSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    cart: [
+      {
+        productId: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
+        title: { type: String, required: true },
+        image: { type: String, required: true },
+        price: { type: Number, required: true, min: 0 }, // price at time of purchase
+        quantity: { type: Number, required: true, min: 1 },
       },
     ],
     shippingAddress: {
@@ -40,25 +27,15 @@ const orderSchema = new mongoose.Schema({
     },
     totalCheckoutAmount: { type: Number, required: true, min: 0 },
     paymentStatus: { type: String, enum: ["Pending", "Paid", "Failed"], default: "Pending" },
+    paymentRef: String, // PayFast's pf_payment_id
+    paidAt: Date,
     status: { type: String, enum: ORDER_STATUSES, default: "Processing", index: true },
     deliveredAt: Date,
   },
-  totalCheckoutAmount: {
-    type: Number,
-    required: true,
-  },
-  orderDate: {
-    type: Date,
-    default: Date.now,
-  },
-  paymentStatus: {
-    type: String,
-    enum: ["Pending", "Paid", "Failed"],
-    default: "Pending",
-  },
-  paymentRef: String, 
-  paidAt: Date,
-});
+  { timestamps: true }
+);
+
+const Order = mongoose.model("Order", orderSchema);
 
 module.exports = Order;
 module.exports.ORDER_STATUSES = ORDER_STATUSES;
