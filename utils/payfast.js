@@ -1,8 +1,10 @@
 const crypto = require("crypto");
 const dns = require("dns").promises;
 
-const live = process.env.PAYFAST_MODE === "live";
+const mode = () => String(process.env.PAYFAST_MODE || "").toLowerCase();
+const live = mode() === "live";
 const host = live ? "www.payfast.co.za" : "sandbox.payfast.co.za";
+const isMock = () => mode() === "mock" && process.env.NODE_ENV !== "production";
 
 const VALID_HOSTS = [
   "www.payfast.co.za",
@@ -11,11 +13,15 @@ const VALID_HOSTS = [
   "w2w.payfast.co.za",
 ];
 
-const isMock = () =>
-  process.env.PAYFAST_MODE === "mock" && process.env.NODE_ENV !== "production";
-
-const isConfigured = () =>
-  isMock() || Boolean(process.env.PAYFAST_MERCHANT_ID && process.env.PAYFAST_MERCHANT_KEY);
+const isConfigured = () => {
+  if (isMock()) return true;
+  const { PAYFAST_MERCHANT_ID: id, PAYFAST_MERCHANT_KEY: key } = process.env;
+  const base = String(process.env.BASE_URL || "").replace(/\/+$/, "");
+  if (!/^\d{8}$/.test(id || "")) console.warn("[payfast] PAYFAST_MERCHANT_ID should be 8 digits");
+  if (!/^[A-Za-z0-9]{13}$/.test(key || "")) console.warn("[payfast] PAYFAST_MERCHANT_KEY should be 13 characters");
+  if (!/^https:\/\/[^/\s]+\.[^/\s]+$/.test(base)) console.warn("[payfast] BASE_URL should look like https://your-domain");
+  return Boolean(id && key);
+};
 
 
 
@@ -43,7 +49,7 @@ const sign = (data) => {
 const hasValidSignature = (data) => data.signature === sign(data);
 
 const buildPayment = ({ orderId, amount, itemName, firstName, lastName, email }) => {
-  const base = process.env.BASE_URL;
+  const base = String(process.env.BASE_URL || "").replace(/\/+$/, "");
   const fields = {
     merchant_id: process.env.PAYFAST_MERCHANT_ID,
     merchant_key: process.env.PAYFAST_MERCHANT_KEY,
