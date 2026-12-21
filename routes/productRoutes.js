@@ -8,10 +8,13 @@ const adminOnly = [requireAuth, checkRole("admin")];
 router.get("/products", productController.getProducts);
 router.get("/products/category/:category", productController.getProductsByCategory);
 
-router.get("/products/create", adminOnly, (req, res) => res.render("create"));
+router.get("/products/create", adminOnly, (req, res) =>
+  res.render("create", { errors: {}, values: {} })
+);
 router.post("/products/create", adminOnly, productController.addProduct);
 
 router.get("/product/:id", productController.getProduct);
-router.get("/product/remove/:id", adminOnly, productController.deleteProduct);
+router.patch("/products/:id", adminOnly, productController.updateProduct);
+router.delete("/products/:id", adminOnly, productController.deleteProduct);
 
 module.exports = router;

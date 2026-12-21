@@ -1,173 +1,142 @@
-const { mongoose } = require("mongoose");
+const mongoose = require("mongoose");
+const { isURL } = require("validator");
 const Product = require("../models/productModel");
-const Order = require("../models/orderModel");
-const User = require("../models/userModel");
+const Cart = require("../models/cartModel");
+const asyncHandler = require("../utils/asyncHandler");
+const httpError = require("../utils/httpError");
 
-const getProducts = async (req, res) => {
-  const allProducts = await Product.find({}).sort({ createdAt: -1 });
+const { CATEGORIES } = Product;
 
-  const bestSellingProducts = await Product.find({
-    category: "Best-selling",
-  }).sort({ createdAt: -1 });
+// category -> section id on the /products page
+const CATEGORY_ANCHORS = {
+  Products: "all",
+  "Best-selling": "best",
+  Home: "home",
+  "Car-essentials": "car",
+  Drinks: "drinks",
+};
 
-  const homeProducts = await Product.find({ category: "Home" }).sort({
-    createdAt: -1,
-  });
+// ---------- helpers ----------
+const readProduct = (body = {}) => {
+  const s = (v) => (typeof v === "string" ? v.trim() : "");
+  const values = {
+    title: s(body.title),
+    image: s(body.image),
+    category: s(body.category),
+    price: s(body.price),
+    description: s(body.description),
+  };
+  const data = {
+    ...values,
+    price: Number(values.price.replace(/^R/i, "").replace(/[\s,]/g, "")), // accepts "R1,299"
+  };
+  return { values, data };
+};
 
-  const carProducts = await Product.find({ category: "Car-essentials" }).sort({
-    createdAt: -1,
-  });
+const validateProduct = (d) => {
+  const errors = {};
+  if (!d.title) errors.title = "Please enter a title";
+  else if (d.title.length > 120) errors.title = "Title is too long (120 characters max)";
 
-  const Drinks = await Product.find({ category: "Drinks" }).sort({
-    createdAt: -1,
-  });
+  if (!d.image || !isURL(d.image, { protocols: ["http", "https"], require_protocol: true })) {
+    errors.image = "Enter a full image link starting with https://";
+  }
+  if (!CATEGORIES.includes(d.category)) errors.category = "Please choose a category";
+  if (!Number.isFinite(d.price) || d.price <= 0) errors.price = "Enter a valid price, e.g. 199";
+
+  if (!d.description) errors.description = "Please add a description";
+  else if (d.description.length > 2000) errors.description = "Description is too long (2000 characters max)";
+  return errors;
+};
+
+// ---------- public ----------
+const getProducts = asyncHandler(async (req, res) => {
+  // one query, grouped in memory (fine for a small catalogue; paginate later)
+  const all = await Product.find().sort({ createdAt: -1 }).lean();
+  const inCategory = (c) => all.filter((p) => p.category === c);
 
   res.render("products", {
-    user: req.user,
-    allProducts,
-    bestSellingProducts,
-    homeProducts,
-    carProducts,
-    Drinks,
+    allProducts: all,
+    bestSellingProducts: inCategory("Best-selling"),
+    homeProducts: inCategory("Home"),
+    carProducts: inCategory("Car-essentials"),
+    drinkProducts: inCategory("Drinks"),
   });
-};
+});
 
-const getProductsByCategory = async (req, res) => {
-  const { category } = req.params;
+const getProductsByCategory = asyncHandler(async (req, res) => {
+  const anchor = CATEGORY_ANCHORS[req.params.category];
+  if (!anchor) throw httpError(404, "Category not found");
+  res.redirect(`/products#${anchor}`);
+});
 
-  // Fetch products based on the specified category
-  const products = await Product.find({ category }).sort({ createdAt: -1 });
-
-  res.render("products", { products });
-};
-
-//get a single Product
-const getProduct = async (req, res) => {
+const getProduct = asyncHandler(async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw httpError(404, "Product not found");
 
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(404).json({ error: "Product doesn`t exist." });
+  const product = await Product.findById(id).lean();
+  if (!product) throw httpError(404, "Product not found");
+
+  res.render("product-detail", { product });
+});
+
+// ---------- admin ----------
+const addProduct = asyncHandler(async (req, res) => {
+  const { values, data } = readProduct(req.body);
+  const errors = validateProduct(data);
+
+  if (Object.keys(errors).length) {
+    return res.status(400).render("create", { errors, values });
   }
 
-  const product = await Product.findById(id);
+  await Product.create(data); // only whitelisted fields reach the DB
+  res.redirect("/products");
+});
 
-  if (!product) {
-    return res.status(404).json({ error: "Product doesn`t exist." });
-  }
-
-  res.render("product-detail", { product: product });
-};
-
-//create a product(Admin)
-const addProduct = async (req, res) => {
-  const product = new Product(req.body);
-  product
-    .save()
-    .then((result) => {
-      res.redirect("/products");
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-};
-
-// delete a product(Admin)
-const deleteProduct = async (req, res) => {
-  const productData = await Product.findById(req.params.id);
-
-  console.log();
-  if (!productData) {
-    return res.status(400).json({ error: "Items not found" });
-  }
-
-  try {
-    await productData.remove();
-
-    res.redirect("/products");
-  } catch (error) {
-    console.error("Error removing cart item:", error);
-    res.status(500).json({ error: "Internal Server Error" });
-  }
-};
-
-const updateProduct = async (req, res) => {
+const updateProduct = asyncHandler(async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw httpError(404, "Product not found");
 
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(404).json({ error: "Invalid identity" });
+  const { data } = readProduct(req.body);
+  const update = {};
+  for (const key of ["title", "image", "description", "category", "price"]) {
+    if (req.body[key] !== undefined) update[key] = data[key];
   }
-
-  const product = await Product.findByIdAndUpdate(
-    { _id: id },
-    {
-      ...req.body,
-    }
-  );
-
-  if (!product) {
-    return res.status(404).json({ error: "Product does not exist" });
-  }
-
-  res.status(200).json(product);
-};
-
-const adminDashboard = async (req, res) => {
-  try {
-    const customerOrders = await Order.find({}).sort({ createdAt: -1 });
-    const customerProducts = await Product.find({}).sort({ createdAt: -1 });
-
-    const ordersWithUser = [];
-
-    for (const order of customerOrders) {
-      const {
-        user: [userId],
-        ...restOfOrder
-      } = order;
-
-
-      const customer = await User.findById(userId);
-
-      const orderWithUser = { ...restOfOrder, userEmail: customer.email };
-      ordersWithUser.push(orderWithUser);
-    }
-    console.log('the customerOrder', ordersWithUser);
-    res.render("adminDashboard", { customerOrders: ordersWithUser });
-
-  } catch (error) {
-    console.error("Error in adminDashboard:", error);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
-};
-
-
-const markOrderAsDelivered = async (req, res) => {
-  const { orderId } = req.params;
 
   try {
-    // Assuming you have a 'delivered' field in your order schema
-    const updatedOrder = await Order.findByIdAndUpdate(orderId, { delivered: true });
-
-    if (updatedOrder) {
-      // Delete the order from the database
-      await Order.findByIdAndDelete(orderId);
-
-      res.status(200).json({ message: 'Order marked as delivered and deleted successfully' });
-    } else {
-      res.status(404).json({ error: 'Order not found' });
+    const product = await Product.findByIdAndUpdate(
+      id,
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+    if (!product) throw httpError(404, "Product not found");
+    res.json(product);
+  } catch (err) {
+    if (err.name === "ValidationError") {
+      return res.status(400).json({
+        error: Object.values(err.errors).map((e) => e.message).join(", "),
+      });
     }
-  } catch (error) {
-    console.error('Error marking order as delivered and deleting:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
+    throw err;
   }
-};
+});
+
+const deleteProduct = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw httpError(404, "Product not found");
+
+  const product = await Product.findByIdAndDelete(id);
+  if (!product) throw httpError(404, "Product not found");
+
+  await Cart.deleteMany({ productId: id }); // no orphan cart rows
+  res.json({ message: "Product deleted" });
+});
 
 module.exports = {
-  getProduct,
   getProducts,
-  addProduct,
-  deleteProduct,
-  updateProduct,
   getProductsByCategory,
-  adminDashboard,
-  markOrderAsDelivered,
+  getProduct,
+  addProduct,
+  updateProduct,
+  deleteProduct,
 };

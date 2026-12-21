@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <%- include('./partials/headInfo') %>
-  </head>
-  <body>
-    <div class="wrap">
-      <%- include('./partials/nav') %>
+
+<head>
+  <%- include('./partials/headInfo') %>
+</head>
+
+<body>
+  <div class="wrap">
+    <%- include('./partials/nav') %>
 
       <!-- HERO -->
       <header class="hero" style="--hero-img: url('/images/everdrop.jpg')">
@@ -126,9 +128,9 @@
           </div>
 
           <div class="rail">
-            <% newProducts.forEach(product => { %>
+            <% newProducts.forEach(product=> { %>
               <%- include('./partials/productCard', { product, user }) %>
-            <% }) %>
+                <% }) %>
           </div>
         </div>
       </section>
@@ -172,19 +174,29 @@
       </section>
 
       <%- include('./partials/footer') %>
-    </div>
+  </div>
 
-    <script src="../js/part.js"></script>
-    <script>
-      async function removeProduct(productId) {
-        if (!confirm("Delete this product?")) return;
-        try {
-          await fetch(`/product/remove/${productId}`, { method: "GET" });
-          window.location.reload();
-        } catch (error) {
-          console.error("Error during fetch:", error);
+  <script src="../js/part.js"></script>
+  <script>
+    async function removeProduct(productId) {
+      if (!confirm("Delete this product?")) return;
+      try {
+        const res = await fetch(`/products/${productId}`, {
+          method: "DELETE",
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          alert(data.error || "Could not delete the product.");
+          return;
         }
+        window.location.reload();
+      } catch (err) {
+        console.error(err);
+        alert("Could not delete the product.");
       }
-    </script>
-  </body>
+    }
+  </script>
+</body>
+
 </html>

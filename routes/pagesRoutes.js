@@ -1,29 +1,20 @@
-const express = require('express') 
-const router = express.Router()
-const Product = require('../models/productModel');
+const express = require("express");
+const router = express.Router();
+const Product = require("../models/productModel");
+const asyncHandler = require("../utils/asyncHandler");
+const { contact_get, contact_post } = require("../controllers/contactController");
 
-router.get('/', async (req, res) => {
-  try {
-    const newProducts = await Product.find({}).sort({ createdAt: -1 }).limit(4); // Or however many you want
+router.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const newProducts = await Product.find().sort({ createdAt: -1 }).limit(4).lean();
+    res.render("index", { newProducts });
+  })
+);
 
-    res.render('index', { user: req.user, newProducts }); // Send the products to index.ejs
-  } catch (err) {
-    console.error("Failed to load homepage:", err);
-    res.status(500).send("Internal Server Error");
-  }
-})
+router.get("/services", (req, res) => res.render("services"));
+router.get("/about", (req, res) => res.render("about"));
+router.get("/contact", contact_get);
+router.post("/contact", contact_post);
 
-router.get('/services', (req,res) => {
-    res.render('services')
-})
-
-
-router.get('/about', (req,res) => {
-    res.render('about')
-})
-
-router.get('/contact', (req,res) => {
-    res.render('contact')
-})
-
-module.exports = router
+module.exports = router;
